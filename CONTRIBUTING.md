@@ -7,3 +7,7 @@ Open an issue for unclear explanations, semantic errors, or missing exercises. I
 For a pull request, update both editions if possible. Use the same IRIs and expected values across languages. Run `python examples/tool-library/run.py --check` after changing runnable material. Cite relevant specifications when adding or correcting semantic claims.
 
 提交 PR 时请尽量同步两种语言。两版共用 IRI 和预期结果。修改可运行材料后执行 `python examples/tool-library/run.py --check`。新增或修正语义说明时请附相关规范链接。
+
+Run `python examples/check_book.py` from the repository root to check navigation, local anchors, shared snippets and Primer links. If you change the full example, run both [HermiT checks](examples/owl2/README.md#english), including the offline exercise.
+
+在仓库根目录运行 `python examples/check_book.py`，检查双语导航、站内锚点、共享片段和 Primer 链接。修改完整案例时，运行[两组 HermiT 检查](examples/owl2/README.md#简体中文)，包括离线练习。
