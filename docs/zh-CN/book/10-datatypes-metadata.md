@@ -1,10 +1,22 @@
 # 第十章　数据类型、注释和本体版本
 
-[English](../../en/book/10-datatypes-metadata.md) · [学习路线](../../../README.zh-CN.md)
+[English](../../en/book/10-datatypes-metadata.md) · [学习路线](../../../README.zh-CN.md) · [术语表](reference.md) · [按主题查阅](coverage.md)
 
 借用库想把“计划借用时长为 1 至 24 个完整小时”的借用归为短期借用。这个条件有三个需要明确的问题：谁提供时长、单位是否统一、边界是否包含 24。OWL 可以用已归一化的值做分类。计算借出和归还时间相差几小时，应由源系统或准备数据的管道完成。
 
+<a name="p-7"></a>
+
 ## 值、数据范围和对个体的限制
+
+```mermaid
+flowchart LR
+    h["计划时长"] --> a["12 小时"]
+    h --> b["25 小时"]
+    a --> c["存在区间内的值"]
+    b --> d["这个值在区间外"]
+    c --> e["推出短期"]
+    d --> f["是否还有合格值？"]
+```
 
 数据**类型**给出一类值，例如整数。用约束面（facet）可以从类型中挑一个范围。比如 `minInclusive 1` 与 `maxInclusive 24` 同时限制整数。使用 `minExclusive` 或 `maxExclusive` 时，对应端点被排除。
 
@@ -30,6 +42,8 @@ lib:ShortDurationHours a rdfs:Datatype ;
 
 数据范围也能用交集、并集和补集组合。比如“允许 1 至 24 或 48 至 72”是两个数据范围的并集。确认工具支持你用到的数据类型和 facet。用范围推理前，顺便检查记录有没有把小时和分钟混填或把 `"12"` 当整数。
 
+<a name="p-8-1"></a>
+
 ## 三种注释分别给谁看
 
 | 注释对象 | 适合记录什么 |
@@ -39,6 +53,8 @@ lib:ShortDurationHours a rdfs:Datatype ;
 | 本体文档 | 标题、维护者、版本描述和变更声明 |
 
 [案例](../../../examples/owl2/library.ttl) 用 `owl:Axiom` 节点引用被注释的三元组，分别指明源、属性、目标，再记录 `sourceNote`。原来的子类三元组仍然在模型中。直接语义下，删掉来源注释不会改变子类推理；这提醒你另写清楚“把供应商字段认作电动工具”到底依赖审校政策，还是已经表达成了正式公理。
+
+<a name="p-8-3"></a>
 
 ## 声明、标识与导入要分开
 
@@ -50,6 +66,28 @@ lib:ShortDurationHours a rdfs:Datatype ;
 
 **练习。** 维护方把旧版本里互斥的 Tool 和 Site 改成允许重叠，并贴上“向后兼容”的说明。你用什么测试来审查？
 
-**核对。** 在旧版里把同一个体声明为 Tool 和 Site 会造成不一致。新版可能让原来应报错的情况变成一致。用这条反例检查语义行为，并测试下游的校验和查询是否依赖这条互斥公理。
+<details>
+<summary>需要一点提示</summary>
 
-[下一章 · 选择 OWL 2 DL、语言子集和工具](11-semantics-tools.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+把同一个对象放进原先不能重叠的两个类，分别在两个版本中试一次。
+
+</details>
+
+<details>
+<summary>核对判断与理由</summary>
+
+在旧版里把同一个体声明为 Tool 和 Site 会造成不一致。新版可能让原来应报错的情况变成一致。用这条反例检查语义行为，并测试下游的校验和查询是否依赖这条互斥公理。
+
+</details>
+
+<a name="p-8-2"></a>
+
+### 换了文件名，依赖跟着换吗？
+
+一组人用 `tools:` 缩写词汇，另一组用 `lib:`。如果展开后的 IRI 相同，两组仍然在说同一个名字。反过来，即使文件名和前缀都不变，换掉导入版本也可能引入一条新的互斥公理。排查时记录本体 IRI、版本 IRI、实际载入的文件，再用本章的重叠反例比较结果。
+
+[Primer §7](https://www.w3.org/TR/owl2-primer/#Advanced_Use_of_Datatypes) · [Primer §8.1](https://www.w3.org/TR/owl2-primer/#Annotating_Axioms_and_Entities) · [Primer §8.2](https://www.w3.org/TR/owl2-primer/#Ontology_Management) · [Primer §8.3](https://www.w3.org/TR/owl2-primer/#Entity_Declarations) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+
+---
+
+[← 上一节 · 第九章　让属性自己参与推理](09-property-rules.md) · [下一节 · 第十一章　选择语义、语言子集和工具 →](11-semantics-tools.md)

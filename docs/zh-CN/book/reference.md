@@ -23,6 +23,8 @@
 | 语言子集 | Profile | 对 OWL 2 表达构造做限制的子集，例如 EL、QL、RL |
 | 焦点节点 | Focus node | 一个 SHACL 形状当前检验的节点 |
 
+<a name="p-12"></a>
+
 ## 建议阅读顺序
 
 1. 先理解 RDF 数据模型和 Turtle 写法。 [RDF 1.1 入门](https://www.w3.org/TR/rdf11-primer/) · [Turtle 规范](https://www.w3.org/TR/turtle/)

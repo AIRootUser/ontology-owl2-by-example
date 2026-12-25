@@ -1,6 +1,10 @@
 # 第九章　让属性自己参与推理
 
-[English](../../en/book/09-property-rules.md) · [学习路线](../../../README.zh-CN.md)
+[English](../../en/book/09-property-rules.md) · [学习路线](../../../README.zh-CN.md) · [术语表](reference.md) · [按主题查阅](coverage.md)
+
+<a name="p-6-1"></a>
+
+**先判断**　小周管理东区，东区存放电钻。若只知道这两条边，能不能直接得出小周负责电钻？先把猜想写在纸上，到属性链一节再核对。
 
 到了这一章，你可以把属性看成取自整个业务的一组方向明确的边。高级属性公理是在描述“某类边出现时，哪些别的边必须存在、哪些不允许存在”。
 
@@ -20,7 +24,18 @@
 
 自反是全局公理。若只想表达“每个站点都在可联系范围内包含自身”，可使用 `Site SubClassOf reachableFrom Self`，而不是把属性声明成全局自反。局部 `Self` 及多种上表的特征受 OWL 2 DL 对简单属性的限制，见下一节。
 
+<a name="p-6-2"></a>
+
 ## 属性链让不同种类的边协同工作
+
+```mermaid
+flowchart LR
+    j["jo"] -->|managesSite| e["eastSite"]
+    e -->|stores| d["drill"]
+    j -.->|coversTool| d
+```
+
+虚线要靠链公理才成立。删掉链，只保留两条实线，完全可以让 `coversTool` 为空。若把第二条实线误写成 `drill → keptAt → eastSite`，就需要逆属性公理先补出 `stores`。
 
 ~~~turtle
 lib:coversTool owl:propertyChainAxiom ( lib:managesSite lib:stores ) .
@@ -29,6 +44,8 @@ lib:coversTool owl:propertyChainAxiom ( lib:managesSite lib:stores ) .
 如果 Jo 管理东区，东区存放电钻，就能推出 Jo 覆盖这把电钻。把输入列表反过来，连接的起点、终点和中间对象全部变了。此例先用逆属性得到“东区存放电钻”，再把它接到“Jo 管理东区”后面。这个链条里没有写“电钻目前能借”，因此无法推出可借状态。
 
 功能性、限定基数、自反性中的 `Self` 等构造有不同的使用限制。OWL 2 DL 对用于基数、`Self`、功能性、逆功能性、非对称、非自反及互斥等位置的对象属性要求**简单属性**。常见错误是对传递属性或链条的目标属性写基数。例如不要对 `coversTool` 直接加 `max 1`。如果每位负责人只能登记一件“主责工具”，可以新建一条有独立业务含义的简单关系，对它定义上限；如果限制是对查询汇总的数据质量规则，用查询或校验表达。复杂属性层级还需要满足规范的正则性条件，因此应检查整个模型的 DL profile。
+
+<a name="p-6-3"></a>
 
 ## 键会推出相等，数据库唯一约束会拒绝重复
 
@@ -42,6 +59,24 @@ lib:Asset owl:hasKey ( lib:issuerCode lib:assetCode ) .
 
 **练习。** 给电钻第二条常设存放关系指向西区。文件已写明东西两站不同，推理会发生什么？删去 `differentFrom` 后，单独看这条功能属性和两个断言呢？
 
-**核对。** 已知站点不同时本体不一致。仅看功能属性和两个断言时，东西区会被强制解释为同一地点。OWL 并不会在两行中任意选一个，也不存在“最后一次记录胜出”。
+<details>
+<summary>需要一点提示</summary>
 
-[下一章 · 数据类型、注释和本体版本](10-datatypes-metadata.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
+画出两个常设地点，分别问它们能否合并、是否必须不同。
+
+</details>
+
+<details>
+<summary>核对判断与理由</summary>
+
+已知站点不同时本体不一致。仅看功能属性和两个断言时，东西区会被强制解释为同一地点。OWL 并不会在两行中任意选一个，也不存在“最后一次记录胜出”。
+
+</details>
+
+**动手核对**　打开[数据](../../../examples/owl2/library.ttl)，依次找到 `jo`、`drill`、`drillFromRepair`。按[实验步骤](../../../examples/owl2/README.md#简体中文)，在 [CheckLibrary.java](../../../examples/owl2/CheckLibrary.java) 中对照 `Property chain`、`Keys use both fields` 和 `Two known distinct sites` 三条检查。
+
+[Primer §6.1](https://www.w3.org/TR/owl2-primer/#Property_Characteristics) · [Primer §6.2](https://www.w3.org/TR/owl2-primer/#Property_Chains) · [Primer §6.3](https://www.w3.org/TR/owl2-primer/#Keys) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
+
+---
+
+[← 上一节 · 8.4　枚举列出了几个不同的状态？](08d-enumeration.md) · [下一节 · 第十章　数据类型、注释和本体版本 →](10-datatypes-metadata.md)

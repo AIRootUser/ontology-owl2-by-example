@@ -1,8 +1,18 @@
 # 第六章　把意思写成 RDF，再读懂 OWL
 
-[English](../../en/book/06-rdf-to-owl.md) · [学习路线](../../../README.zh-CN.md)
+[English](../../en/book/06-rdf-to-owl.md) · [学习路线](../../../README.zh-CN.md) · [术语表](reference.md) · [按主题查阅](coverage.md)
 
 从这一章开始写文件。先看下面四句话。每一条可以用一根有方向的箭头画出来。我们会用借用库的原始小案例练手，然后进入较完整的 [OWL 2 案例](../../../examples/owl2/library.ttl)。
+
+```mermaid
+flowchart LR
+    x["lib:drill"] -->|a| p["lib:PowerTool"]
+    p -->|rdfs:subClassOf| t["lib:Tool"]
+    x -->|lib:keptAt| e["lib:eastSite"]
+    x -->|lib:assetCode| v["T-101"]
+```
+
+先按箭头读，再看代码。第二行的起点是类。最后一行的终点是一段文本。
 
 ~~~turtle
 @prefix lib: <https://example.org/tool-library#> .
@@ -45,6 +55,8 @@ lib:drill a lib:PowerTool ;
 
 括号表示一个 RDF 列表。后面表达“同时满足若干条件”或“沿若干属性走一条链”时，我们会用括号。属性链中列表顺序影响意义，交集的成员顺序则不改变集合含义。
 
+<a name="p-1-2"></a>
+
 ## 同一条 OWL 公理可以有多种写法
 
 | 写法 | 表达“电动工具是工具的子类” | 常见用途 |
@@ -60,10 +72,25 @@ lib:drill a lib:PowerTool ;
 **练习。** 给 T-102 补上“是工具”和“存放于东区”，然后判断能否从 `lib:Tool` 读出它属于“电动工具”。
 
 <details>
+<summary>需要一点提示</summary>
+
+用 `a` 表达类型，用 `keptAt` 连接两个资源。再检查类层级的箭头朝哪边。
+
+</details>
+
+<details>
 <summary>核对答案</summary>
 
 可以写 `lib:ladder a lib:Tool ; lib:keptAt lib:eastSite .`。从“属于工具”本身推不出“属于电动工具”，因为已知子类公理的方向是电动工具到工具。至于“已存放工具”这一类，能否推出取决于是否加载了对应的定义。
 
 </details>
 
-[下一章 · 用 OWL 写基本陈述](07-core-owl.md) · [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/) · [Turtle](https://www.w3.org/TR/turtle/) · [OWL 2 Primer](https://www.w3.org/TR/owl2-primer/)
+## 下一章开始，先展开一次前缀
+
+小案例把 `lib:drill` 写作 `https://example.org/tool-library#drill`，完整案例写作 `https://example.org/ontology-course/library#drill`。短写相同，IRI 不同。两套案例独立运行，名字相像无法建立身份等价。复制代码时先对齐文件开头的 `@prefix`。
+
+[Primer §1.2](https://www.w3.org/TR/owl2-primer/#OWL_Syntaxes) · [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/) · [Turtle](https://www.w3.org/TR/turtle/)
+
+---
+
+[← 上一节 · 第五章　从一个问题做到一套可验收的本体](05-design-method.md) · [下一节 · 第七章　建立类层级，连接事实，辨认身份 →](07-core-owl.md)

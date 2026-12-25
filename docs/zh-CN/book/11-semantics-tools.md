@@ -1,8 +1,10 @@
 # 第十一章　选择语义、语言子集和工具
 
-[English](../../en/book/11-semantics-tools.md) · [学习路线](../../../README.zh-CN.md)
+[English](../../en/book/11-semantics-tools.md) · [学习路线](../../../README.zh-CN.md) · [术语表](reference.md) · [按主题查阅](coverage.md)
 
 你拿到一个 Turtle 文件，RDF 解析成功。接下来要问两件事：它表达的本体符合哪些结构要求，以及你选的工具能回答哪些推理问题。文件保存成 `.owl` 或 `.ttl` 不会替你做这个判断。
+
+<a name="p-9"></a>
 
 ## 直接语义和基于 RDF 的语义
 
@@ -14,6 +16,28 @@
 
 ## 按实际工作负载选 Profile
 
+```mermaid
+flowchart LR
+    w["最费力的工作"] -->|概念分类| a["先评估 EL"]
+    w -->|重写关系库查询| b["先评估 QL"]
+    w -->|规则补全图| c["先评估 RL"]
+    a --> d["检查实际公理和预期结论"]
+    b --> d
+    c --> d
+```
+
+<a name="p-10-1"></a>
+
+**EL**　要给几十万种设备整理父类，先拿交集和存在限制的定义试分类。若某定义要求恰好一个部件，必须再检查表达能力。
+
+<a name="p-10-2"></a>
+
+**QL**　历史借用数据还在关系库，希望从“电动工具”查到它的子类实例。尝试把类型层级纳入查询重写，再核对返回的记录。
+
+<a name="p-10-3"></a>
+
+**RL**　每夜在 RDF 图上按规则补齐逆向关系，再用普通查询读结果。第 12 章演示这种流程。检查规则结果与检查文件是否符合语言子集是两项工作。
+
 | 语言子集 | 常见工作负载 | 先检查什么 |
 | --- | --- | --- |
 | EL | 庞大的概念层级，需要频繁做分类。常见的是大量交集和存在限制 | 如果需要任意并集、补集或基数等构造，已有的表达式可能无法留在 EL |
@@ -21,6 +45,8 @@
 | RL | RDF 图上的规则推理与可物化事实 | 分清“执行了 RL 规则”与“本体通过 RL 结构检查” |
 
 可以先用小数据集验证推理答案，再看实际规模下的时延。选 Profile 时，收集你已经用到的构造和真正需要的能力问题，再跑 Profile 检查。当前完整案例用到了功能性、链、等价中的存在限制以及限定基数，使用的是经检查的 OWL 2 DL。原来的命令行快速实验只展示 RL 规则能推出的结果。规则执行成功不证明该文件符合 RL，也不代表已完成 DL 级别的完整一致性检查。
+
+<a name="p-11"></a>
 
 ## 选择正确的工具观察正确的事
 
@@ -42,6 +68,22 @@
 
 **自测。** 在 Protégé 中看到了电钻属于 StoredTool，但用普通 RDFLib 查询源 Turtle 得到零条。先改类定义，还是先检查数据集？
 
-**核对。** 先检查是否查询了包含推理事实的图，查询模式有没有使用相同的命名空间和属性方向。这里完全可能没有本体定义上的问题。
+<details>
+<summary>需要一点提示</summary>
 
-[进入第三阶段 · 完成一次从建模到验收](12-capstone.md) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT Profile 检查](https://robot.obolibrary.org/validate-profile.html)
+列出两种工具各自读取的输入，找出哪一份实际包含推断后的类型。
+
+</details>
+
+<details>
+<summary>核对判断与理由</summary>
+
+先检查是否查询了包含推理事实的图，查询模式有没有使用相同的命名空间和属性方向。这里完全可能没有本体定义上的问题。
+
+</details>
+
+[Primer §9](https://www.w3.org/TR/owl2-primer/#OWL_2_DL_and_OWL_2_Full) · [Primer §10.1](https://www.w3.org/TR/owl2-primer/#OWL_2_EL) · [Primer §10.2](https://www.w3.org/TR/owl2-primer/#OWL_2_QL) · [Primer §10.3](https://www.w3.org/TR/owl2-primer/#OWL_2_RL) · [Primer §11](https://www.w3.org/TR/owl2-primer/#OWL_Tools) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT Profile 检查](https://robot.obolibrary.org/validate-profile.html)
+
+---
+
+[← 上一节 · 第十章　数据类型、注释和本体版本](10-datatypes-metadata.md) · [下一节 · 第十二章　先跑一遍，认识三种实验结果 →](12-capstone.md)

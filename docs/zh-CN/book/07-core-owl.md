@@ -1,8 +1,10 @@
 # 第七章　建立类层级，连接事实，辨认身份
 
-[English](../../en/book/07-core-owl.md) · [学习路线](../../../README.zh-CN.md)
+[English](../../en/book/07-core-owl.md) · [学习路线](../../../README.zh-CN.md) · [术语表](reference.md) · [按主题查阅](coverage.md)
 
-建议把 [library.ttl](../../../examples/owl2/library.ttl) 保持在旁边。这一阶段的 Turtle 片段使用该文件的前缀。例子里“工具”“资产”和“服务点”的区别都来自公理或断言，光看变量名不会得到任何类型信息。
+建议把 [library.ttl](../../../examples/owl2/library.ttl) 保持在旁边。这一阶段的 Turtle 片段使用该文件的前缀。例子里“工具”“资产”和“服务点”的区别都来自公理或断言，光看标识符不会得到任何类型信息。
+
+<a name="p-4-2"></a>
 
 ## 子类、等价与互斥
 
@@ -15,9 +17,22 @@ lib:drill a lib:PowerTool .
 
 沿着类型与子类关系走两次，电钻成为工具，也成为资产。从反方向走不通，资产可能是一台路由器。两个类若确实覆盖同样的成员，可用 `owl:equivalentClass` 表达双向包含。相同的显示名称不足以建立这个公理，尤其是跨机构时。
 
+<a name="p-4-3"></a>
+
 互斥约束是一个反例检查：电钻被声明为服务点后，公理推出它同时属于两个不允许重叠的类，这些前提无法共存。互斥公理本身不会给每个对象自动选类。某些业务允许多重类型，所以只有团队明确排除交集时才加它。
 
+<a name="p-4-5"></a>
+
 ## 对象属性、子属性和逆属性
+
+```mermaid
+flowchart LR
+    x["drill"] -->|normallyKeptAt| e["eastSite"]
+    x -.->|keptAt| e
+    e -.->|stores| x
+```
+
+实线表示输入。两条虚线表示推理结果。先用手盖住虚线，再根据下面两条公理补画。
 
 ~~~turtle
 lib:normallyKeptAt rdfs:subPropertyOf lib:keptAt .
@@ -27,11 +42,15 @@ lib:drill lib:normallyKeptAt lib:eastSite .
 
 先走子属性，推出 `lib:drill lib:keptAt lib:eastSite`。再走逆属性，推出 `lib:eastSite lib:stores lib:drill`。顺着同一条边换名字叫**子属性**，两端交换叫**逆属性**。你不能从“曾在图中写过存放于”反推它就是常设存放点。若要让两个名字表达完全一样的关系，用 `owl:equivalentProperty` 表达双向包含。数据属性也可以有子属性与等价属性。
 
+<a name="p-4-6"></a>
+
 ## 定义域、值域会帮你补类型
 
 为 `keptAt` 写 `rdfs:domain lib:Tool` 和 `rdfs:range lib:Site`。录入“从未分过类的对象 Q 存放于地点 P”时，推理机就能将 Q 归为工具、P 归为服务点。录错后可能只是多出一个类型。若原来已有互斥类型，才会暴露成逻辑冲突。
 
 两条 domain 公理的语义是**同时属于两类**。如果你给“登记于”分别声明定义域 Tool 和 Loan，就要求主语既是 Tool 又是 Loan。想允许其中之一，应明确建一个并集范围或拆开属性，按你需要表达的含义选择。值域同理。提交时若要验证对象已经有正确类型，应针对数据写 SHACL，并约定是否在校验前推理。
+
+<a name="p-4-7"></a>
 
 ## 正断言、负断言和身份
 
@@ -46,12 +65,41 @@ lib:drill lib:normallyKeptAt lib:eastSite .
 
 数据属性负断言使用 `owl:targetValue`，例如明确排除某个编号。若对同一组合又写正断言，整个本体不一致。若两个名字指同一实物，`owl:sameAs` 让二者的身份统一，类型和属性事实也随之适用。若你只知道它们同型号，用对象属性连到同一个型号即可。明确两个个体不同用 `owl:differentFrom`。三个或更多状态需要两两不同，可以用 `owl:AllDifferent` 与 `owl:distinctMembers`。
 
+<a name="p-4-8"></a>
+
 ## 字面量的写法会改变含义
 
 `"001"` 的前导零作为资产编号的一部分。整数字面量 `1` 表达数值。数据属性的值域可以是 `xsd:string`、`xsd:integer`、`xsd:decimal` 等数据范围。它规定属性值的允许取值域，不能替代入站文本解析。显式类型字面量的写法如 `"12"^^xsd:integer`。标签的 `@zh` 属于语言标记写法。
 
 **练习。** 如果有人给未知类型的 `lib:spare` 添加“存放于东区”，能自动推出它属于什么？如果 `lib:spare` 已被声明是服务点，又会怎样？
 
-**核对。** 定义域推出它是工具，仍没有证据将它归为电动工具。已知它同时是服务点时，工具与服务点的互斥条件导致不一致。
+<details>
+<summary>需要一点提示</summary>
 
-[下一章 · 用组合条件定义类](08-class-expressions.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+找 `keptAt` 的定义域，再找 Tool 与 Site 之间的关系。
+
+</details>
+
+<details>
+<summary>核对判断与理由</summary>
+
+定义域推出它是工具，仍没有证据将它归为电动工具。已知它同时是服务点时，工具与服务点的互斥条件导致不一致。
+
+</details>
+
+### 第一次对照推理机
+
+打开[完整案例的核对表](../../../examples/owl2/README.md#简体中文)。先预测删除 `PowerTool` 到 `Tool` 的子类公理后，能否仍然证明电钻是工具。先只考虑本章第一个代码块，再考虑完整文件。
+
+<details>
+<summary>核对两种输入</summary>
+
+第一个片段删去子类关系后没有别的证据。完整文件还有另一条推理路径，常设存放点推出 `keptAt`，其定义域又推出 Tool。运行[共享命令](../../../examples/owl2/README.md#commands--命令)观察原模型的 `Subclass membership`，再用文件副本和推理机复核变动。单个结果正确，不能证明推理机只走了你期待的路径。
+
+</details>
+
+[Primer §4.2](https://www.w3.org/TR/owl2-primer/#Class_Hierarchies) · [Primer §4.3](https://www.w3.org/TR/owl2-primer/#Class_Disjointness) · [Primer §4.5](https://www.w3.org/TR/owl2-primer/#Property_Hierarchies) · [Primer §4.6](https://www.w3.org/TR/owl2-primer/#Domain_and_Range_Restrictions) · [Primer §4.7](https://www.w3.org/TR/owl2-primer/#Equality_and_Inequality_of_Individuals) · [Primer §4.8](https://www.w3.org/TR/owl2-primer/#Datatypes) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+
+---
+
+[← 上一节 · 第六章　把意思写成 RDF，再读懂 OWL](06-rdf-to-owl.md) · [下一节 · 第八章 · 8.1　组合条件，哪些工具符合要求？ →](08-class-expressions.md)
