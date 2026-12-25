@@ -1,0 +1,159 @@
+@prefix lib: <https://example.org/ontology-course/library#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ontology-course/library> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ontology-course/library/1.0> ;
+    owl:versionInfo "1.0" ;
+    rdfs:label "Tool library for the OWL 2 course"@en, "OWL 2 课程工具借用库"@zh .
+
+lib:Asset a owl:Class ;
+    owl:hasKey ( lib:issuerCode lib:assetCode ) .
+lib:Tool a owl:Class ;
+    rdfs:subClassOf lib:Asset ;
+    owl:disjointWith lib:Site .
+lib:PowerTool a owl:Class ;
+    rdfs:subClassOf lib:Tool ;
+    rdfs:label "Power tool"@en, "电动工具"@zh .
+lib:HandTool a owl:Class ;
+    rdfs:subClassOf lib:Tool ;
+    owl:disjointWith lib:PowerTool .
+lib:Site a owl:Class .
+lib:BranchSite a owl:Class ;
+    rdfs:subClassOf lib:Site .
+lib:Coordinator a owl:Class .
+lib:Region a owl:Class .
+lib:Loan a owl:Class .
+lib:InventoryState a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:oneOf ( lib:onShelf lib:checkedOut lib:underRepair )
+    ] .
+lib:StoredTool a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            lib:Tool
+            [ a owl:Restriction ;
+              owl:onProperty lib:keptAt ;
+              owl:someValuesFrom lib:Site ]
+        )
+    ] .
+lib:BorrowableToolKind a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:unionOf ( lib:PowerTool lib:HandTool )
+    ] .
+lib:NonPowerTool a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            lib:Tool
+            [ a owl:Class ; owl:complementOf lib:PowerTool ]
+        )
+    ] .
+lib:SingleToolLoan a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            lib:Loan
+            [ a owl:Restriction ;
+              owl:onProperty lib:forTool ;
+              owl:onClass lib:Tool ;
+              owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ]
+        )
+    ] .
+lib:ShortLoan a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            lib:Loan
+            [ a owl:Restriction ;
+              owl:onProperty lib:durationHours ;
+              owl:someValuesFrom lib:ShortDurationHours ]
+        )
+    ] .
+
+lib:keptAt a owl:ObjectProperty ;
+    rdfs:domain lib:Tool ;
+    rdfs:range lib:Site ;
+    owl:inverseOf lib:stores .
+lib:stores a owl:ObjectProperty .
+lib:normallyKeptAt a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf lib:keptAt .
+lib:managesSite a owl:ObjectProperty ;
+    rdfs:domain lib:Coordinator ;
+    rdfs:range lib:Site .
+lib:coversTool a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( lib:managesSite lib:stores ) .
+lib:adjacentTo a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty .
+lib:partOfRegion a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain lib:Region ;
+    rdfs:range lib:Region .
+lib:forTool a owl:ObjectProperty ;
+    rdfs:domain lib:Loan ;
+    rdfs:range lib:Tool .
+lib:issuerCode a owl:DatatypeProperty ;
+    rdfs:domain lib:Asset ;
+    rdfs:range xsd:string .
+lib:assetCode a owl:DatatypeProperty ;
+    rdfs:domain lib:Asset ;
+    rdfs:range xsd:string .
+lib:durationHours a owl:DatatypeProperty ;
+    rdfs:domain lib:Loan ;
+    rdfs:range xsd:integer .
+lib:ShortDurationHours a rdfs:Datatype ;
+    owl:equivalentClass [
+        a rdfs:Datatype ;
+        owl:onDatatype xsd:integer ;
+        owl:withRestrictions ( [ xsd:minInclusive 1 ] [ xsd:maxInclusive 24 ] )
+    ] .
+lib:sourceNote a owl:AnnotationProperty .
+
+lib:eastSite a owl:NamedIndividual, lib:BranchSite ;
+    lib:adjacentTo lib:westSite ;
+    owl:differentFrom lib:westSite .
+lib:westSite a owl:NamedIndividual, lib:BranchSite .
+lib:jo a owl:NamedIndividual ; lib:managesSite lib:eastSite .
+
+lib:drill a owl:NamedIndividual, lib:PowerTool ;
+    lib:normallyKeptAt lib:eastSite ;
+    lib:issuerCode "east" ;
+    lib:assetCode "T-101" .
+lib:drillFromRepair a owl:NamedIndividual, lib:Asset ;
+    lib:issuerCode "east" ;
+    lib:assetCode "T-101" .
+lib:wrench a owl:NamedIndividual, lib:HandTool ;
+    lib:keptAt lib:westSite ;
+    lib:issuerCode "west" ;
+    lib:assetCode "T-101" ;
+    owl:differentFrom lib:drill .
+lib:unlocatedTool a owl:NamedIndividual, lib:Tool .
+lib:futureLoan a owl:NamedIndividual, lib:SingleToolLoan .
+lib:loan17 a owl:NamedIndividual ;
+    lib:forTool lib:drill ;
+    lib:durationHours 12 .
+lib:loan18 a owl:NamedIndividual, lib:Loan ;
+    lib:durationHours 25 .
+
+lib:district a owl:NamedIndividual ; lib:partOfRegion lib:city .
+lib:city a owl:NamedIndividual ; lib:partOfRegion lib:metro .
+lib:metro a owl:NamedIndividual .
+lib:onShelf a owl:NamedIndividual .
+lib:checkedOut a owl:NamedIndividual .
+lib:underRepair a owl:NamedIndividual .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( lib:onShelf lib:checkedOut lib:underRepair ) .
+
+[] a owl:NegativePropertyAssertion ;
+    owl:sourceIndividual lib:loan17 ;
+    owl:assertionProperty lib:forTool ;
+    owl:targetIndividual lib:wrench .
+
+[] a owl:Axiom ;
+    owl:annotatedSource lib:PowerTool ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget lib:Tool ;
+    lib:sourceNote "Classification agreed by the course library team."@en .
