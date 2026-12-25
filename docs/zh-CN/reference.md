@@ -12,6 +12,16 @@
 | 公理 / 蕴涵 | Axiom / entailment | 本体中的陈述，以及公理成立时必然成立的结论 |
 | 推理机 | Reasoner | 计算推论或检查一致性的软件 |
 | 形状 | Shape | 描述校验条件的 SHACL 资源 |
+| 类表达式 | Class expression | 一组对象的描述，如「至少存放在一个服务点的工具」 |
+| 显式断言 / 推断 | Asserted / inferred | 直接写出的事实，以及从加载的公理推出的事实 |
+| 开放世界假设 | Open-world assumption | 未记录的命题可能仍有正反两种解释 |
+| 可满足性 / 一致性 | Satisfiability / consistency | 一个类能否有成员，以及整套公理能否共同成立 |
+| 属性链 | Property chain | 沿「管理服务点」「存放工具」走两步，可推出负责范围 |
+| 限定基数 | Qualified cardinality | 对某个指定类内、彼此不同的关系对象计数 |
+| 键 | Key | 共享键值可推出指定类的两个命名个体相同 |
+| 导入闭包 | Import closure | 当前本体及它直接、间接导入的本体 |
+| 语言子集 | Profile | 对 OWL 2 表达构造做限制的子集，例如 EL、QL、RL |
+| 焦点节点 | Focus node | 一个 SHACL 形状当前检验的节点 |
 
 ## 建议阅读顺序
 
