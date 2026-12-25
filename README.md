@@ -2,37 +2,54 @@
 
 [简体中文](README.zh-CN.md) · [English](README.md)
 
-Model a community tool library, infer facts you never entered, query them with SPARQL, and check the records with SHACL. Each lesson has a Chinese counterpart, and both editions use the same files and exercises.
+Why do “the drill is a tool” and “the drill is kept at East Site” need different relations? What can you conclude from a missing storage record? When should two asset identifiers refer to one item? Work through these questions in a community tool library, then learn to express and test your answers in RDF and OWL 2.
 
-**Start here** with no prior RDF experience. Reading the lessons and editing Turtle requires only a text editor. The optional command-line lab uses Python 3.12, and there is a separate walkthrough for Protégé.
+**Start with [Chapter 1](docs/en/book/01-why-ontology.md).** The first five chapters require no installation, specification reading, or background in formal logic. Each offers exercises and worked answers. If you already know RDF, you can enter at [Chapter 7](docs/en/book/07-core-owl.md).
 
-| Lesson | What you will do |
+## Stage 1 · Concepts and modeling decisions
+
+| Chapter | What you will learn to do |
 | --- | --- |
-| [1. What an ontology models](docs/en/01-ontology.md) | Turn questions about a tool library into modeling decisions |
-| [2. Read and write RDF](docs/en/02-rdf.md) | Write triples in Turtle and add bilingual labels |
-| [3. Build your first OWL 2 model](docs/en/03-owl.md) | Define classes and properties, then infer a tool's type |
-| [4. Reason with incomplete information](docs/en/04-reasoning.md) | Predict entailments, recognize an inconsistency, and choose a profile |
-| [5. Query and validate](docs/en/05-query-validation.md) | Compare SPARQL results before and after inference and inspect a SHACL violation |
-| [6. Work in Protégé](docs/en/06-protege.md) | Inspect the class hierarchy and classify a local ontology |
-| [7. Extend the library](docs/en/07-project.md) | Add a new service point, write a query, and check your answer |
+| [1. What problem does an ontology solve?](docs/en/book/01-why-ontology.md) | Resolve ambiguities across systems by naming things and their relations |
+| [2. Classes, individuals, properties, and axioms](docs/en/book/02-building-blocks.md) | Tell membership, subclass, relationships, and values apart |
+| [3. Reason by looking for counterexamples](docs/en/book/03-thinking-in-models.md) | Decide what follows, what remains unknown, and which facts conflict |
+| [4. Put the ontology in a system](docs/en/book/04-place-in-stack.md) | Give RDF, OWL, SPARQL, SHACL, and transactions their appropriate roles |
+| [5. Design an ontology you can test](docs/en/book/05-design-method.md) | Write competency questions and examples that expose modeling mistakes |
 
-[Glossary and reading list](docs/en/reference.md) · [Contributing](CONTRIBUTING.md)
+## Stage 2 · RDF and OWL 2
+
+| Chapter | What you will learn to do |
+| --- | --- |
+| [6. Write the meaning as RDF](docs/en/book/06-rdf-to-owl.md) | Read triples, IRIs, literals, blank nodes, and alternative OWL syntaxes |
+| [7. Write your first OWL axioms](docs/en/book/07-core-owl.md) | Use hierarchies, disjointness, domain and range, and identity assertions |
+| [8. Combine classes and restrict properties](docs/en/book/08-class-expressions.md) | Predict what class combinations, restrictions, cardinality, and enumerations entail |
+| [9. Design property chains and identity rules](docs/en/book/09-property-rules.md) | Use property characteristics, chains, and composite keys |
+| [10. Datatypes, annotations, and ontology versions](docs/en/book/10-datatypes-metadata.md) | Define data ranges, document axioms, and manage imports and versions |
+| [11. Choose semantics, profiles, and tools](docs/en/book/11-semantics-tools.md) | Compare DL and Full and decide when EL, QL, or RL fits |
+
+## Stage 3 · Build and test
+
+- [Try the lab](#try-the-lab) to see how inference, querying, and validation work together.
+- [Capstone · Add a North Site](docs/en/book/12-capstone.md) and infer how a new coordinator, site, tool, and loan are connected.
+- [Complete OWL 2 DL example and checks](examples/owl2/README.md#english) for entailments, non-entailments, and a known contradiction under HermiT.
+- [W3C OWL 2 Primer topic map](docs/en/book/coverage.md) to locate a lesson and review question by Primer section.
+- [Glossary and reading list](docs/en/reference.md) · [Contributing](CONTRIBUTING.md)
 
 ## Try the lab
 
 From the repository root, with Python 3.12 installed:
 
-```sh
+~~~sh
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python examples/tool-library/run.py --check
-```
+~~~
 
-Use `python3` to create the environment if that is your Python 3.12 command. Expect **0 → 2** SPARQL rows after inference, a passing SHACL check for the base data, and a missing asset code violation for the added sander record. The final line should be `All lab checks passed.`
+Use `python3` to create the environment if that is your Python 3.12 command. Expect **0 → 2** SPARQL rows after inference, a passing SHACL check for the base data, and a missing asset code violation for the added sander record. The final line should be `All lab checks passed.` See the [query and validation walkthrough](docs/en/05-query-validation.md) and the [Protégé walkthrough](docs/en/06-protege.md) for more practice.
 
 ## Sources and licensing
 
-Original lessons and examples, informed by the [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) and the specifications listed in the [reading guide](docs/en/reference.md). Course prose is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code, runnable examples and automation are licensed under the [MIT License](LICENSE). Linked third-party resources retain their own terms.
+The course and its examples are original, informed by the [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) and the specifications in the [reading guide](docs/en/reference.md). Course prose is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code, runnable examples and automation use the [MIT License](LICENSE). Linked third-party resources retain their own terms.

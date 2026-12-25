@@ -2,37 +2,54 @@
 
 [简体中文](README.zh-CN.md) · [English](README.md)
 
-从一个社区工具借用库出发，学习如何建模、推出未显式录入的事实、用 SPARQL 查询结果，再用 SHACL 校验记录。中英文逐章对应，共用同一套文件和练习。
+为什么“电钻是工具”和“电钻存放在东区”要用不同的关系？为什么图里没写存放点，推理机也不报错？为什么两个不同的资产名有时会被推出是同一件实物？这本教材从这些问题出发，用社区工具借用库讲清本体的想法，再教你用 RDF 和 OWL 2 把它写出来并验收。
 
-**零基础可以直接开始。** 阅读和编辑 Turtle 只需要文本编辑器。命令行实验使用 Python 3.12，另有一章带你在 Protégé 中操作。
+**从[第一章](docs/zh-CN/book/01-why-ontology.md)开始。** 前五章不用安装软件、查规范或先学形式逻辑。每章都有练习和答案。建议先自己判断，再对照答案检查推理过程。已有 RDF 基础，可以从[第七章](docs/zh-CN/book/07-core-owl.md)进入。
 
-| 章节 | 动手目标 |
+## 第一阶段 · 概念与建模方法
+
+| 章节 | 读完能做到 |
 | --- | --- |
-| [1. 本体要建什么](docs/zh-CN/01-ontology.md) | 把借用库要回答的问题变成建模决策 |
-| [2. 读写 RDF](docs/zh-CN/02-rdf.md) | 用 Turtle 写出三元组并添加双语标签 |
-| [3. 搭建第一个 OWL 2 模型](docs/zh-CN/03-owl.md) | 定义类和属性，推断工具所属的类 |
-| [4. 在信息不完整时推理](docs/zh-CN/04-reasoning.md) | 预测推论、识别不一致、选择语言子集 |
-| [5. 查询与校验](docs/zh-CN/05-query-validation.md) | 对比推理前后的 SPARQL 结果，定位 SHACL 违规 |
-| [6. 在 Protégé 中操作](docs/zh-CN/06-protege.md) | 看懂类层级并对本地本体进行分类 |
-| [7. 扩展工具借用库](docs/zh-CN/07-project.md) | 增加服务点、编写查询、核对答案 |
+| [1. 本体到底解决什么问题](docs/zh-CN/book/01-why-ontology.md) | 从多个系统的真实歧义出发，决定哪些对象和关系需要统一 |
+| [2. 类、个体、属性和公理](docs/zh-CN/book/02-building-blocks.md) | 把“是一种”“是一个”“有关系”和“有属性值”分开 |
+| [3. 用反例理解推理](docs/zh-CN/book/03-thinking-in-models.md) | 自己判断蕴涵、未知、类不可满足和本体不一致 |
+| [4. 本体、知识图谱和数据库各做什么](docs/zh-CN/book/04-place-in-stack.md) | 找到 RDF、OWL、SPARQL、SHACL 和事务服务各自负责的事 |
+| [5. 从问题到可验收的本体](docs/zh-CN/book/05-design-method.md) | 写能力问题、拆解借用事件、设计正例和反例 |
 
-[术语表与延伸阅读](docs/zh-CN/reference.md) · [参与贡献](CONTRIBUTING.md)
+## 第二阶段 · RDF 与 OWL 2
+
+| 章节 | 读完能做到 |
+| --- | --- |
+| [6. 把意思写成 RDF](docs/zh-CN/book/06-rdf-to-owl.md) | 读写三元组、IRI、字面量、空白节点，识别 OWL 的不同语法 |
+| [7. 建立类层级、连接事实、辨认身份](docs/zh-CN/book/07-core-owl.md) | 运用子类、互斥、属性层级、定义域值域和身份断言 |
+| [8. 组合条件、限制与基数](docs/zh-CN/book/08-class-expressions.md) | 判断交并补、some、only、value、基数和枚举会推出什么 |
+| [9. 让属性自己参与推理](docs/zh-CN/book/09-property-rules.md) | 运用属性特征、属性链与复合键，解释何时产生相等 |
+| [10. 数据类型、注释和本体版本](docs/zh-CN/book/10-datatypes-metadata.md) | 写数据范围，记录模型决策，管理声明、导入和依赖版本 |
+| [11. 选择语义、语言子集和工具](docs/zh-CN/book/11-semantics-tools.md) | 区分 DL 与 Full，知道何时选择 EL、QL 或 RL |
+
+## 第三阶段 · 从模型到验收
+
+- [跑一次实验](#跑一次实验)，观察推理、查询和校验各自给出的结果。
+- [结课项目 · 新增北区服务点](docs/zh-CN/book/12-capstone.md)，用原始事实推出新工具与负责人、站点和借用事件的关系。
+- [完整 OWL 2 DL 案例和实测方法](examples/owl2/README.md#简体中文)，用 HermiT 验证应当推出、不应推出和已知矛盾三类情况。
+- [W3C OWL 2 Primer 内容索引](docs/zh-CN/book/coverage.md)，逐项定位讲义和自测题。
+- [术语表与延伸阅读](docs/zh-CN/reference.md) · [参与贡献](CONTRIBUTING.md)
 
 ## 跑一次实验
 
 安装 Python 3.12 后，在仓库根目录运行：
 
-```sh
+~~~sh
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python examples/tool-library/run.py --check
-```
+~~~
 
-如果系统以 `python3` 启动 Python 3.12，创建环境时用 `python3`。推理前后查询结果从 **0 条增至 2 条**。基础数据通过 SHACL 校验，加入缺少资产编号的砂光机后触发违规。最后一行应是 `All lab checks passed.`。
+如果系统以 `python3` 启动 Python 3.12，创建环境时用 `python3`。推理前后查询结果从 **0 条增至 2 条**。基础数据通过 SHACL 校验，加入缺少资产编号的砂光机后触发违规。最后一行应是 `All lab checks passed.`。可继续看[查询与校验](docs/zh-CN/05-query-validation.md)和 [Protégé 操作](docs/zh-CN/06-protege.md)。
 
 ## 来源与许可
 
-教程和示例为原创，参考了 [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) 及[阅读指南](docs/zh-CN/reference.md)中的规范。教程文字采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码、可运行示例和自动化采用 [MIT 许可证](LICENSE)。第三方链接资源遵循各自的条款。
+教材与案例为原创，参考了 [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) 及[阅读指南](docs/zh-CN/reference.md)中的规范。教程文字采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码、可运行示例和自动化采用 [MIT 许可证](LICENSE)。第三方链接资源遵循各自的条款。
