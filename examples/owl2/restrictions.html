@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8.2 · Only / Some · OWL 2</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.65 system-ui,sans-serif; color:#122e38; background:#f4f6f5 }
+main { max-width:860px; padding:32px 24px; margin:auto }
+header, .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
+header { font-size:14px; color:#057065; font-weight:650 }
+h1 { font-size:clamp(25px,4vw,37px); line-height:1.35; margin:25px 0 10px }
+h2 { font-size:18px; margin:22px 0 10px }
+p { margin:10px 0 }
+button, label { cursor:pointer }
+button { font:inherit; line-height:1.35; padding:8px 16px; border:1px solid #437773; color:#125650; background:white; border-radius:7px }
+button:hover { background:#e1efea }
+:focus-visible { outline:3px solid #285ace; outline-offset:4px }
+#show { background:#09675f; color:white }
+.grid { display:grid; gap:11px; grid-template-columns:1fr 1fr }
+label { display:flex; padding:15px; gap:10px; border:1px solid #bfd1cf; border-radius:8px; background:white }
+label:has(:checked) { background:#e1f2ea; border-color:#007469 }
+input { flex:none; width:18px; height:18px; accent-color:#007469 }
+code { display:block; font:14px/1.6 ui-monospace,monospace; color:#3d6267; margin-top:4px }
+.actions { margin:18px 0 }
+#feedback { padding:18px; background:white; border-radius:8px; border-left:5px solid #007469 }
+#feedback.conflict { border-left-color:#b53b21 }
+#answers { list-style:none; padding:0; margin:0 0 15px }
+li { display:flex; gap:9px; justify-content:space-between; padding:8px 0; border-bottom:1px solid #dce4e0 }
+strong { color:#066558; flex:none }
+footer { margin-top:24px; font-size:14px; color:#465f66 }
+@media(max-width:630px){.grid{grid-template-columns:1fr} main{padding:20px 14px}}
+</style>
+</head>
+<body>
+<main>
+<header>OWL 2 &nbsp; / &nbsp; 8.2 &nbsp; · &nbsp; only × some <button id="language">English</button></header>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<h2 id="choose"></h2>
+<div class="grid">
+<label><input type="checkbox" checked value="1"><span><span class="label"></span><code>keptAt only BranchSite</code></span></label>
+<label><input type="checkbox" value="2"><span><span class="label"></span><code>keptAt some BranchSite</code></span></label>
+<label><input type="checkbox" value="4"><span><span class="label"></span><code>keptAt value eastSite</code></span></label>
+<label><input type="checkbox" value="8"><span><span class="label"></span><code>keptAt max 0</code></span></label>
+</div>
+<h2 id="predict"></h2>
+<p id="challenge"></p>
+<div class="actions"><button id="show"></button><button id="reset"></button></div>
+<section id="feedback" aria-live="polite" hidden>
+<ul id="answers"></ul><p id="why"></p>
+</section>
+<footer id="source"></footer>
+<noscript>请启用 JavaScript 或阅读第 8.2 节。 Enable JavaScript or use the paper exercise in §8.2.</noscript>
+</main>
+<script>
+// Each character is an entailment checked in CheckRestrictions.java. X means inconsistent.
+const states = ["???Y","Y??Y","?Y?Y","YY?Y","?YYY","YYYY","?YYY","YYYY","YNNY","YNNY","X","X","X","X","X","X"];
+const id = name => document.getElementById(name);
+const fields = Array.from(document.querySelectorAll("input"));
+let zh = !navigator.language.startsWith("en");
+const t = (cn, en) => zh ? cn : en;
+const explain = mask => {
+  if (states[mask] === "X") return t(
+    "本体不一致。你要求零个存放点，又要求至少一个地点存在。先撤掉冲突条件，再判断其他问题。",
+    "Inconsistent. Zero locations conflicts with an assertion requiring at least one. Remove one of those conditions before checking other claims.");
+  if (mask & 8) return t(
+    "已确认没有存放点，所以没有一个地点会违反分站限制。only 成立，some 的否定成立。与只缺一条记录的情形比较一下。",
+    "With zero locations, none can violate the branch restriction. The universal holds and the existential is refuted. Compare this with simply having no record.");
+  if (mask & 4) return mask & 1 ? t(
+    "东区是分站，提供了存在证据。所有地点都是分站还依赖你另外勾选的 only。去掉它看哪一项改变。",
+    "East is a branch, so existence follows. The universal depends on the separate only restriction. Clear it and compare.") : t(
+    "东区是一处分站，但可能还有未记录的普通服务点。即使目前只知道一条边，也不能排除其他边。",
+    "East is a branch. Another site outside the branch class remains possible. One known link does not rule out others.");
+  if (mask === 3) return t(
+    "至少有一处分站，所有地点也都是分站。但可以是东区，也可以是其他分站。",
+    "At least one branch exists and all locations are branches. East and other branches are still possible.");
+  if (mask === 2) return t(
+    "至少有一处分站，具体是哪一站仍然未知。另有普通服务点也不违反 some。",
+    "Some branch must store the tool. We cannot identify it. Another site outside the branch class could also store it.");
+  if (mask === 1) return t(
+    "允许零个地点，也允许已经存放在东区。两个情况都符合 only。若要排除零个，需要存在证据。",
+    "Zero locations and storage at East both satisfy only. To rule out zero you need evidence of existence.");
+  return t(
+    "没有添加事实。原模型已将 keptAt 的值域设为 Site，分站只是服务点的一种。所有地点都必须是服务点，但是否有地点仍未知。",
+    "No extra facts. The range of keptAt is Site, and BranchSite is a subclass. Every location must be a Site. Existence is still unknown.");
+};
+function reveal() {
+  const mask = fields.reduce((v,box) => box.checked ? v + Number(box.value) : v, 0);
+  const row = states[mask];
+  const labels = t({Y:"是",N:"否","?":"未知"}, {Y:"Yes",N:"No","?":"Unknown"});
+  const questions = t(
+    ["每个存放点都是分站吗？","至少有一个分站存放它吗？","它存放在东区吗？","每个存放点都是服务点吗？"],
+    ["Are all locations branches?","Does some branch store it?","Is it at East?","Are all locations sites?"]);
+  id("answers").replaceChildren();
+  id("feedback").classList.toggle("conflict", row === "X");
+  if (row !== "X") questions.forEach((question,i) => {
+    const item = document.createElement("li");
+    const result = document.createElement("strong");
+    result.textContent = labels[row[i]];
+    item.append(question,result);
+    id("answers").append(item);
+  });
+  id("why").textContent = explain(mask);
+  id("feedback").hidden = false;
+}
+function translate() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  id("language").textContent = t("English", "简体中文");
+  id("title").textContent = t("只允许存放在分站，就一定有存放点吗？","Only at branches. Does a location exist?");
+  id("intro").textContent = t(
+    "原模型中，unlocatedTool 是工具，东区是分站，分站属于服务点。keptAt 的值域是服务点。现在为这件工具添加条件。",
+    "In the base model, unlocatedTool is a tool and East is a branch. Every branch is a site. The range of keptAt is Site. Add conditions for this tool.");
+  id("choose").textContent = t("1　勾选已知条件","1　Choose your premises");
+  const options = t(["如果有地点，就全是分站","至少有一个分站存放它","它存放在东区","明确知道它没有任何存放点"],
+    ["All locations must be branches","At least one branch stores it","It is kept at East","It has zero locations"]);
+  document.querySelectorAll(".label").forEach((el,i) => el.textContent=options[i]);
+  id("predict").textContent = t("2　先做预测","2　Make a prediction");
+  id("challenge").textContent = t(
+    "所有地点都是分站吗？至少有一个分站存放它吗？能确定是东区吗？把分站改为服务点，第一问会变吗？也要检查条件能否同时成立。",
+    "Are all locations branches? Does some branch store it? Is it at East? Would your first answer change for sites instead of branches? Check for incompatible premises, too.");
+  id("show").textContent = t("查看推理结果","Check my prediction");
+  id("reset").textContent = t("清除附加条件","Clear extra conditions");
+  id("source").textContent = t(
+    "是 = 能证明。否 = 能证明相反结论。未知 = 两边都无法证明。每次改变一项再试。结果来自 library.ttl 的 16 组 HermiT 离线测试。",
+    "Yes means entailed. No means the opposite is entailed. Unknown means neither follows. Change one premise at a time. Results are precomputed from 16 HermiT tests on library.ttl.");
+  if (!id("feedback").hidden) reveal();
+}
+fields.forEach(el => el.addEventListener("change", () => id("feedback").hidden=true));
+id("show").onclick = reveal;
+id("language").onclick = () => { zh = !zh; translate(); };
+id("reset").onclick = () => { fields.forEach(box => box.checked=false); id("feedback").hidden=true; };
+translate();
+</script>
+</body>
+</html>

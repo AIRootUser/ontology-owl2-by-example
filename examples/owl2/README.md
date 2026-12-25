@@ -4,7 +4,7 @@
 
 ## 简体中文
 
-直接在 Protégé 打开 [library.ttl](library.ttl)，建议用 HermiT。它有独立的命名空间，打开这一个文件即可。先查看显式类型，再启动推理机查看分类。完整动手练习见[第十二章](../../docs/zh-CN/book/12-capstone.md)。
+直接在 Protégé 打开 [library.ttl](library.ttl)，建议用 HermiT。它有独立的命名空间，打开这一个文件即可。先查看显式类型，再启动推理机查看分类。完整动手练习见[第十五章](../../docs/zh-CN/book/15-north-site.md)。
 
 | 看什么 | 预期 |
 | --- | --- |
@@ -20,7 +20,7 @@
 
 ## English
 
-Open [library.ttl](library.ttl) on its own in Protégé and choose HermiT. This example has its own namespace. Compare asserted types with inferred types after starting the reasoner. See [Chapter 12](../../docs/en/book/12-capstone.md) for the longer lab.
+Open [library.ttl](library.ttl) on its own in Protégé and choose HermiT. This example has its own namespace. Compare asserted types with inferred types after starting the reasoner. See [Chapter 15](../../docs/en/book/15-north-site.md) for the longer lab.
 
 | What to inspect | Expected result |
 | --- | --- |
@@ -45,3 +45,15 @@ java -cp /path/to/robot.jar examples/owl2/CheckLibrary.java examples/owl2/librar
 ~~~
 
 The final `PASS` line checks the contradictory-site mutation. 最后一条 `PASS` 对应“两个不同的常设存放点”的反例。
+
+## 8.2 · only / some
+
+用 GitHub 的 **Download raw file** 下载 [restrictions.html](restrictions.html)，在浏览器本地打开。通过右上角按钮切换语言。每次只改变一个条件，先猜再看答案。页面使用下方命令验证过的预计算结果，可以离线使用。
+
+Download [restrictions.html](restrictions.html) with **Download raw file**, open it locally and switch languages in the top corner. Change one condition, predict the result and check it. The exercise works offline using precomputed answers verified by the command below.
+
+~~~sh
+java -cp /path/to/robot.jar examples/owl2/CheckRestrictions.java examples/owl2
+~~~
+
+[第 8.2 节](../../docs/zh-CN/book/08b-restrictions.md) · [Lesson 8.2](../../docs/en/book/08b-restrictions.md)
