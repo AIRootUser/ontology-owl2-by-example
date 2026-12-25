@@ -6,9 +6,37 @@
 
 ## 第一步　从一次更小的实验开始
 
-先跑[快速实验](../../../README.zh-CN.md#跑一次实验)，观察同一个 SPARQL 查询在推理前查到零条，推理后查到两条。然后查看缺资产编号时 SHACL 的报告。若你对查询和形状还不熟，走一遍[查询与校验练习](../05-query-validation.md)。这一步使用小模型，方便看懂执行顺序。
+先跑[快速实验](../../../README.zh-CN.md#跑一次实验)，观察同一个 SPARQL 查询在推理前查到零条，推理后查到两条。然后查看缺资产编号时 SHACL 的报告。若你对查询和形状还不熟，走一遍[查询与校验练习](13-query-validation.md)。这一步使用小模型，方便看懂执行顺序。
 
-再打开扩展的 [OWL 2 DL 案例](../../../examples/owl2/library.ttl)。它使用自己的命名空间，单独打开即可。[运行说明](../../../examples/owl2/README.md)提供了 DL Profile 和 HermiT 的验证方法。也可按 [Protégé 操作步骤](../06-protege.md)打开这个单文件，直接启动推理机，无需再追加原快速实验的实例。
+### 热身练习 · 西区的扳手为什么从查询结果里消失了？
+
+西区服务点收到一把扳手。扩展后的模型应该能回答两个问题。西区服务点存放了哪些工具？哪些工具记录符合资产编号要求？
+
+1. 复制整个 [快速实验目录](../../../examples/tool-library)，在副本的 `data.ttl` 里操作。把 `westSite` 建成服务点，把 `wrench` 建成工具，录入存放关系，并指定资产编号 T-201。
+2. 在副本的 `find-tools.rq` 里把 `lib:eastSite` 改为 `lib:westSite`。运行副本中的 `run.py` 时去掉 `--check`，因为验证模式使用的是原始案例的预期答案。
+3. 把扳手记录中 `lib:westSite` 后的分号改成句号，再删掉编号那一行并重新运行。分别查看基础数据的 SHACL 结果，以及加入故意缺少编号的砂光机后的结果。恢复扳手的编号后，基础数据应重新通过校验。
+
+<details>
+<summary>参考答案</summary>
+
+在副本的 `data.ttl` 中追加以下内容。
+
+~~~turtle
+lib:westSite a owl:NamedIndividual, lib:Site .
+lib:wrench a owl:NamedIndividual, lib:Tool ;
+    lib:keptAt lib:westSite ;
+    lib:assetCode "T-201" .
+~~~
+
+切换到西区服务点的查询后，推理前有零条，推理后有一条，为 `lib:wrench T-201`。基础数据校验通过。去掉扳手的编号会使基础数据校验失败，查询也不再返回扳手，因为查询要求编号存在。反向关系和推断出来的类型仍然成立。
+
+</details>
+
+**延伸练习。** 同一把扳手被借过两次。谁借走了它，哪天借的，是否有归还日期？试着按[第五章的借用事件模型](05-design-method.md)，为每次借用写一条独立记录，分别关联工具、借用者和日期。再写一条查询，用 `OPTIONAL` 匹配归还日期，保留缺少日期的记录。
+
+### 切换到北区项目
+
+把西区改动留在快速实验副本里。北区项目使用独立的 [OWL 2 DL 案例](../../../examples/owl2/library.ttl)，两个示例里的 `lib:` 前缀对应不同的命名空间。按照[运行说明](../../../examples/owl2/README.md)检查 DL Profile 和 HermiT 推理结果。若使用[第十四章的 Protégé 操作步骤](14-protege.md)，直接打开 `library.ttl`，从启动推理机开始操作。
 
 ## 第二步　写预期，不急于写公理
 
@@ -86,4 +114,4 @@ lib:loanNorth a owl:NamedIndividual ;
 
 换成课程管理。在纸上建模“选课”这件事。区分课程、一次开课和一条报名记录。为“报名的人是谁”“课程一定有一个已登记教师吗”“某学生是否未报名”分别写出需要的事实和机制。画出一个会使错误模型暴露的例子，比如同一门课在两个学期由不同教师开设。先把能力问题和预期答案写下来，再决定哪些条件应写 OWL、哪些交给 SHACL 或业务查询。
 
-[Primer 内容在本仓库中的对应章节](coverage.md) · [返回学习路线](../../../README.zh-CN.md)
+[下一章 · 用 SPARQL 查询，用 SHACL 校验](13-query-validation.md) · [Primer 内容在本仓库中的对应章节](coverage.md) · [返回学习路线](../../../README.zh-CN.md)

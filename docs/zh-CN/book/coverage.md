@@ -17,6 +17,6 @@
 | §8 文档信息、注释、管理、声明 | [第 10 章资料维护](10-datatypes-metadata.md) | 前缀、导入、文件位置和版本 IRI 各负责什么？ |
 | §9 OWL 2 DL 与 OWL 2 Full | [第 11 章语义与结构限制](11-semantics-tools.md) | 同一 IRI 同时用作类和个体，在 DL 中如何解释？ |
 | §10 OWL 2 EL、QL、RL | [第 11 章工作负载与 Profile](11-semantics-tools.md) | 为什么跑完一批规则并不能证明符合 RL？ |
-| §11–13 工具、延伸阅读、完整样例 | [第 12 章结课项目](12-capstone.md)、[完整示例及验证方法](../../../examples/owl2/README.md)、[参考书目](../reference.md) | 能否写一个正例、一个不应推出的结果和一个矛盾反例，再用工具核对？ |
+| §11–13 工具、延伸阅读、完整样例 | [第 12 章结课项目](12-capstone.md)、[第 13 章查询与校验](13-query-validation.md)、[第 14 章 Protégé](14-protege.md)、[完整示例及验证方法](../../../examples/owl2/README.md)、[参考书目](reference.md) | 能否写一个正例、一个不应推出的结果和一个矛盾反例，再用工具核对？ |
 
 [W3C OWL 2 Primer（第二版）](https://www.w3.org/TR/owl2-primer/)
