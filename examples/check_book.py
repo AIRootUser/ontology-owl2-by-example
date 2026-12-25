@@ -1,0 +1,70 @@
+"""Check bilingual navigation, topic targets and shared exercises without network access."""
+from pathlib import Path
+import re
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def anchors(text):
+    # The course uses explicit anchors for topics and plain headings for setup links.
+    ids = set(re.findall(r'<a name="([^"]+)"', text))
+    for title in re.findall(r'^#+ (.+)$', text, re.M):
+        ids.add(re.sub(r'[^\w -]', '', title.lower()).replace(' ', '-'))
+    return ids
+
+
+def check_links():
+    count = 0
+    for path in [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), *ROOT.glob("examples/**/*.md")]:
+        for href in re.findall(r'\]\(([^ )]+)\)', read(path)):
+            url = urlsplit(href)
+            if url.scheme:
+                continue
+            target = path.parent / unquote(url.path) if url.path else path
+            if not target.exists() or (url.fragment and unquote(url.fragment) not in anchors(read(target))):
+                raise ValueError(f"{path.relative_to(ROOT)} has a broken link: {href}")
+            count += 1
+    return count
+
+
+def check_edition(lang, other, home):
+    folder = ROOT / "docs" / lang / "book"
+    lessons = sorted(folder.glob("[0-9]*.md"))
+    route = read(ROOT / home)
+    toc = re.findall(r'^\| \[[^\]]+\]\(docs/[^/]+/book/([0-9][^#)]+\.md)\)', route, re.M)
+    if not lessons or [p.name for p in lessons] != toc:
+        raise ValueError(f"{home} should list each lesson in reading order")
+    for i, path in enumerate(lessons):
+        text = read(path)
+        if "```mermaid" not in text or "<details>" not in text or text.count("<details>") != text.count("</details>"):
+            raise ValueError(f"Check diagram or folded answers in {path}")
+        if f"../../{other}/book/{path.name}" not in text:
+            raise ValueError(f"Missing language switch in {path}")
+        footer = text.strip().splitlines()[-1]
+        for j in (i - 1, i + 1):
+            if 0 <= j < len(lessons) and f"({lessons[j].name})" not in footer:
+                raise ValueError(f"Missing navigation from {path} to {lessons[j].name}")
+    topic_map = read(folder / "coverage.md")
+    rows = [line for line in topic_map.splitlines() if line.startswith("| [§")]
+    if not rows or any("owl2-primer/#" not in row or ".md#p-" not in row for row in rows):
+        raise ValueError(f"Each topic in {lang} needs both a Primer and a lesson anchor")
+    return {path.name: (re.findall(r'<a name="([^"]+)"', read(path)),
+                        re.findall(r'~~~(?:sparql|turtle|sh)\n(.*?)\n~~~', read(path), re.S))
+            for path in sorted(folder.glob("*.md"))}, re.findall(r'\]\(([^)]+)\)', "\n".join(rows))
+
+
+if __name__ == "__main__":
+    links = check_links()
+    en, en_map = check_edition("en", "zh-CN", "README.md")
+    zh, zh_map = check_edition("zh-CN", "en", "README.zh-CN.md")
+    for name in en.keys() | zh.keys():
+        if en.get(name) != zh.get(name):
+            raise ValueError(f"Compare language editions of {name}: anchors or shared code differ")
+    if en_map != zh_map:
+        raise ValueError("Primer links or topic anchors differ across languages")
+    print(f"PASS {links} local links, bilingual navigation, examples and topic maps")
