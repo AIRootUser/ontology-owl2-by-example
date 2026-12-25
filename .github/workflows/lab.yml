@@ -16,3 +16,20 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python examples/tool-library/run.py --check
+
+  owl2-dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download and verify ROBOT
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/ontodev/robot/releases/download/v1.9.11/robot.jar \
+            --output "$RUNNER_TEMP/robot.jar"
+          echo "53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26  $RUNNER_TEMP/robot.jar" | sha256sum --check
+      - name: Check DL profile and entailments
+        run: java -cp "$RUNNER_TEMP/robot.jar" examples/owl2/CheckLibrary.java examples/owl2/library.ttl
