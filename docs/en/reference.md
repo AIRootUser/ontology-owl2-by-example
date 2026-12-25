@@ -12,6 +12,16 @@
 | Axiom / entailment | 公理 / 蕴涵 | A statement in the ontology and a consequence that must hold if the axioms hold |
 | Reasoner | 推理机 | Software that computes consequences or checks consistency |
 | Shape | 形状 | A SHACL resource that describes validation conditions |
+| Class expression | 类表达式 | A description of a set, such as tools kept at some site |
+| Asserted / inferred | 显式断言 / 推断 | A stated fact and a fact that follows from the loaded axioms |
+| Open-world assumption | 开放世界假设 | A missing statement may leave both possibilities open |
+| Satisfiability / consistency | 可满足性 / 一致性 | Whether a class can have an instance, and whether the whole ontology can have a model |
+| Property chain | 属性链 | A path such as manages Site then stores Tool, which entails a coverage relation |
+| Qualified cardinality | 限定基数 | A count of distinct fillers of a specified class |
+| Key | 键 | Shared key values can entail identity for named instances of a class |
+| Import closure | 导入闭包 | The ontology together with its direct and transitive imports |
+| Profile | 语言子集 | A restricted group of OWL 2 constructs such as EL, QL, or RL |
+| Focus node | 焦点节点 | The node a SHACL shape evaluates |
 
 ## Read in this order
 
