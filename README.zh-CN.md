@@ -29,11 +29,18 @@
 
 ## 第三阶段 · 从模型到验收
 
+| 章节 | 读完能做到 |
+| --- | --- |
+| [12. 结课项目 · 新增北区服务点](docs/zh-CN/book/12-capstone.md) | 从西区扳手练习过渡到北区综合项目，验证负责人、工具与借用事件之间的关系 |
+| [13. 用 SPARQL 查询，用 SHACL 校验](docs/zh-CN/book/13-query-validation.md) | 对照推理前后的结果，找出缺少编号或编号类型有误的记录 |
+| [14. 在 Protégé 中检查推理结果](docs/zh-CN/book/14-protege.md) | 比较显式类型与推断类型，复现并解释一次逻辑冲突 |
+
+## 实验与附录
+
 - [跑一次实验](#跑一次实验)，观察推理、查询和校验各自给出的结果。
-- [结课项目 · 新增北区服务点](docs/zh-CN/book/12-capstone.md)，用原始事实推出新工具与负责人、站点和借用事件的关系。
 - [完整 OWL 2 DL 案例和实测方法](examples/owl2/README.md#简体中文)，用 HermiT 验证应当推出、不应推出和已知矛盾三类情况。
 - [W3C OWL 2 Primer 内容索引](docs/zh-CN/book/coverage.md)，逐项定位讲义和自测题。
-- [术语表与延伸阅读](docs/zh-CN/reference.md) · [参与贡献](CONTRIBUTING.md)
+- [术语表与延伸阅读](docs/zh-CN/book/reference.md) · [参与贡献](CONTRIBUTING.md)
 
 ## 跑一次实验
 
@@ -48,8 +55,8 @@ python -m pip install -r requirements.txt
 python examples/tool-library/run.py --check
 ~~~
 
-如果系统以 `python3` 启动 Python 3.12，创建环境时用 `python3`。推理前后查询结果从 **0 条增至 2 条**。基础数据通过 SHACL 校验，加入缺少资产编号的砂光机后触发违规。最后一行应是 `All lab checks passed.`。可继续看[查询与校验](docs/zh-CN/05-query-validation.md)和 [Protégé 操作](docs/zh-CN/06-protege.md)。
+如果系统以 `python3` 启动 Python 3.12，创建环境时用 `python3`。推理前后查询结果从 **0 条增至 2 条**。基础数据通过 SHACL 校验，加入缺少资产编号的砂光机后触发违规。最后一行应是 `All lab checks passed.`。可继续看[查询与校验](docs/zh-CN/book/13-query-validation.md)和 [Protégé 操作](docs/zh-CN/book/14-protege.md)。
 
 ## 来源与许可
 
-教材与案例为原创，参考了 [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) 及[阅读指南](docs/zh-CN/reference.md)中的规范。教程文字采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码、可运行示例和自动化采用 [MIT 许可证](LICENSE)。第三方链接资源遵循各自的条款。
+教材与案例为原创，参考了 [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) 及[阅读指南](docs/zh-CN/book/reference.md)中的规范。教程文字采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码、可运行示例和自动化采用 [MIT 许可证](LICENSE)。第三方链接资源遵循各自的条款。

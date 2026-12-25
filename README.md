@@ -29,11 +29,18 @@ Why do “the drill is a tool” and “the drill is kept at East Site” need d
 
 ## Stage 3 · Build and test
 
+| Chapter | What you will learn to do |
+| --- | --- |
+| [12. Capstone · Add a North Site](docs/en/book/12-capstone.md) | Start with a wrench at West Site, then connect a coordinator, a tool, and a loan at North Site |
+| [13. Query with SPARQL and validate with SHACL](docs/en/book/13-query-validation.md) | Compare results before and after inference and diagnose missing or mistyped asset codes |
+| [14. Inspect inferred facts in Protégé](docs/en/book/14-protege.md) | Compare asserted and inferred types and explain a contradiction |
+
+## Labs and appendices
+
 - [Try the lab](#try-the-lab) to see how inference, querying, and validation work together.
-- [Capstone · Add a North Site](docs/en/book/12-capstone.md) and infer how a new coordinator, site, tool, and loan are connected.
 - [Complete OWL 2 DL example and checks](examples/owl2/README.md#english) for entailments, non-entailments, and a known contradiction under HermiT.
 - [W3C OWL 2 Primer topic map](docs/en/book/coverage.md) to locate a lesson and review question by Primer section.
-- [Glossary and reading list](docs/en/reference.md) · [Contributing](CONTRIBUTING.md)
+- [Glossary and reading list](docs/en/book/reference.md) · [Contributing](CONTRIBUTING.md)
 
 ## Try the lab
 
@@ -48,8 +55,8 @@ python -m pip install -r requirements.txt
 python examples/tool-library/run.py --check
 ~~~
 
-Use `python3` to create the environment if that is your Python 3.12 command. Expect **0 → 2** SPARQL rows after inference, a passing SHACL check for the base data, and a missing asset code violation for the added sander record. The final line should be `All lab checks passed.` See the [query and validation walkthrough](docs/en/05-query-validation.md) and the [Protégé walkthrough](docs/en/06-protege.md) for more practice.
+Use `python3` to create the environment if that is your Python 3.12 command. Expect **0 → 2** SPARQL rows after inference, a passing SHACL check for the base data, and a missing asset code violation for the added sander record. The final line should be `All lab checks passed.` See the [query and validation walkthrough](docs/en/book/13-query-validation.md) and the [Protégé walkthrough](docs/en/book/14-protege.md) for more practice.
 
 ## Sources and licensing
 
-The course and its examples are original, informed by the [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) and the specifications in the [reading guide](docs/en/reference.md). Course prose is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code, runnable examples and automation use the [MIT License](LICENSE). Linked third-party resources retain their own terms.
+The course and its examples are original, informed by the [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) and the specifications in the [reading guide](docs/en/book/reference.md). Course prose is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code, runnable examples and automation use the [MIT License](LICENSE). Linked third-party resources retain their own terms.
