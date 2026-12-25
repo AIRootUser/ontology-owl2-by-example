@@ -1,8 +1,25 @@
 # 2. Classes, individuals, properties, and axioms
 
-[简体中文](../../zh-CN/book/02-building-blocks.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/02-building-blocks.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
+
+## Replace “is” with four testable statements
+
+Keep the two physical items and the model. Imagine labeling every arrow “is.” Could a catalog program then mistake a model for an item it could lend? Give each arrow a precise reading.
+
+```mermaid
+flowchart LR
+    x["Item T-101"] -->|instance of| d["Drill"]
+    d -->|subclass of| p["Power tool"]
+    x -->|has model| m["Model D-18"]
+    x -->|asset code| v["Text T-101"]
+    y["Item T-103"] -->|has model| m
+```
+
+You can follow membership through a subclass link. Each drill is a power tool. The other two arrows point to a model and to text. Tracing back from the model cannot select a unique drill because both items point to it.
 
 Put three phrases side by side: “power tool,” “this drill,” and “T-101.” They might appear in the same spreadsheet row. Each plays a different part in the model. Once you can tell those parts apart, OWL syntax has something familiar to attach to.
+
+<a name="p-4-1"></a>
 
 ## A class groups things, and an individual is one thing
 
@@ -16,6 +33,8 @@ Power Tool is a class. It contains the things that count as power tools. This pa
 | T-101 has asset code “T-101” | One individual has a string value | Confusing an object's identity with its displayed code |
 
 “Every drill is a power tool” can be true in a library with zero drills. A subclass statement alone leaves both classes free to be empty. When you assert the type of a particular drill, you give a reasoner something to classify. You can also require the existence of something without giving it a name, as you will see in the next chapter.
+
+<a name="p-4-4"></a>
 
 ## Three kinds of properties connect different things
 
@@ -44,6 +63,24 @@ You may hear **TBox** for general vocabulary axioms, **ABox** for individual ass
 
 **Check your understanding.** Every sander is a power tool and T-105 is a power tool. Is T-105 a sander?
 
-**Answer.** The statements allow T-105 to be a drill. If the library knows conditions that really characterize sanders and has evidence that T-105 meets them, an equivalent class definition may support the classification.
+<details>
+<summary>Show a hint</summary>
 
-[Next · Reason by looking for counterexamples](03-thinking-in-models.md) · [Further reading · W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/)
+Draw two subclasses pointing to Power Tool. Where else could T-105 belong?
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+The statements allow T-105 to be a drill. If the library knows conditions that really characterize sanders and has evidence that T-105 meets them, an equivalent class definition may support the classification.
+
+</details>
+
+**Keep for the next step**　Trace the path from T-101 to Power Tool on paper. Read each arrow aloud in its direction. In the next chapter we isolate this path.
+
+[Primer §4.1](https://www.w3.org/TR/owl2-primer/#Classes_and_Instances) · [Primer §4.4](https://www.w3.org/TR/owl2-primer/#Object_Properties)
+
+---
+
+[← Previous · 1. What problem does an ontology solve?](01-why-ontology.md) · [Next · 3. Reason by looking for counterexamples →](03-thinking-in-models.md)

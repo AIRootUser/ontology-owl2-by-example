@@ -1,6 +1,20 @@
 # 4. Put the ontology in a system
 
-[简体中文](../../zh-CN/book/04-place-in-stack.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/04-place-in-stack.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
+
+## Four questions about the same item
+
+Restore the East fact. A message sent to another system identifies that item but omits its asset code. What evidence does each team have?
+
+```mermaid
+flowchart LR
+    a["Item and site<br/>Asset code missing"] -->|apply hierarchy| b["Reason · still a tool"]
+    a -->|require code| c["Query · no matching row"]
+    a -->|check submission| d["Validate · missing code"]
+    a -->|available now| e["Service · check loans and holds"]
+```
+
+All four answers can hold together. The first uses types, the second matches the submitted graph, the third checks the fields, and the last needs live records. Try the same analysis on another item.
 
 The library receives a submission saying that T-107 is a power tool kept at East Site. The asset code is missing. Follow that one record through the system and you can see where each technology fits.
 
@@ -31,6 +45,24 @@ A relational database can enforce keys and handle transactions. When there is an
 
 **Exercise.** Who should answer “Which tool has no open loan at 2 p.m. and has been borrowed more than five times in the last six months?”
 
-**Answer.** Use the operational database or query a well-defined dataset for time, completeness, and counts. An ontology can align terms such as Loan, Return, and Tool and help discover the assets to consider.
+<details>
+<summary>Show a hint</summary>
 
-[Next · Design an ontology you can test](05-design-method.md) · [RDF 1.1 Primer](https://www.w3.org/TR/rdf11-primer/) · [W3C SHACL](https://www.w3.org/TR/shacl/)
+Underline the time window. Which records must be complete to rule out an open loan?
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+Use the operational database or query a well-defined dataset for time, completeness, and counts. An ontology can align terms such as Loan, Return, and Tool and help discover the assets to consider.
+
+</details>
+
+**Keep for the next step**　Note which row vanishes, which field is missing and which type still follows. Next decide what to add so you can answer who borrowed the item.
+
+[RDF 1.1 Primer](https://www.w3.org/TR/rdf11-primer/) · [W3C SHACL](https://www.w3.org/TR/shacl/)
+
+---
+
+[← Previous · 3. Reason by looking for counterexamples](03-thinking-in-models.md) · [Next · 5. Design an ontology you can test →](05-design-method.md)

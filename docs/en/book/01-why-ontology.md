@@ -1,6 +1,12 @@
 # 1. What problem does an ontology solve?
 
-[简体中文](../../zh-CN/book/01-why-ontology.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/01-why-ontology.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
+
+<a name="p-1-1"></a>
+
+## Start a sketch you can revise
+
+Divide a page into three columns for objects and relationships, known facts, and missing evidence. Keep it through Chapter 5. First ask **if two drills share a model and only one goes out today, which one should come back?** Leave the classifications for later.
 
 At a community tool library, members check out drills, ladders, and wrenches much as they would borrow books. One morning a patron asks, “Which power tools are kept at East Site, and which ones can I borrow today?” The librarian checks the asset register, the repair log, and the catalog. Three records turn up.
 
@@ -37,6 +43,8 @@ Follow the arrow from T-103 to its model. Can you tell where T-103 is normally k
 
 A drill can be normally kept at East Site and sent to West Site for repair. Two source columns both named `location` can legitimately map to different relations. Check what each system records before choosing a mapping.
 
+<a name="p-2"></a>
+
 ## Write down the facts that people used to supply from memory
 
 Imagine the library says that every drill is a power tool and every power tool is a tool. Add the fact that T-101 is a drill. Now any application that interprets those statements can conclude that T-101 is a tool, including an application that has never heard the library's local term for drills.
@@ -63,10 +71,23 @@ Break the request into pieces. Use the ontology to identify candidate items. Use
 Two drills share a manual. A teammate suggests creating just one “D-18 drill” object. Write one business request that would expose the flaw and identify the objects you would give separate identifiers.
 
 <details>
+<summary>Show a hint</summary>
+
+Give the two drills different states. Could a repair record identify just one of them if it only carried the model?
+
+</details>
+
+<details>
 <summary>Worked answer</summary>
 
 “Return the drill that was borrowed this morning” requires distinguishing the two physical items. Identify model D-18, each drill, and the particular loan. Attach the manual to the model and the return to the loan for the physical item. You can share one manual and still identify exactly what came back.
 
 </details>
 
-[Next · Classes, individuals, properties, and axioms](02-building-blocks.md) · [Further reading · W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/)
+**Keep for the next step**　Keep T-101, T-103 and their shared D-18 on your sheet. Circle each physical item separately from the model. Use solid lines for verified records and a question mark for a location you still need to check. A question mark adds no fact to the model.
+
+[Primer §1.1](https://www.w3.org/TR/owl2-primer/#Guide_to_this_Document) · [Primer §2](https://www.w3.org/TR/owl2-primer/#What_is_OWL_2.3F)
+
+---
+
+[Next · 2. Classes, individuals, properties, and axioms →](02-building-blocks.md)

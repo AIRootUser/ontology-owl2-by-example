@@ -1,6 +1,6 @@
 # 5. Design an ontology you can test
 
-[简体中文](../../zh-CN/book/05-design-method.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/05-design-method.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
 
 You can design a surprising amount of an ontology before you write a line of OWL. Try the process on a real request from the library coordinator: “Which tools have gone out at least twice this week, and who borrowed each one most recently?”
 
@@ -17,6 +17,20 @@ A **competency question** sets a requirement for what the model must express. Wr
 The answer is T-101, two loans, most recently borrowed by Lin. Loans of a different drill of the same model should not count toward T-101. If two people borrow at the same time, define a tie rule or return both. Agree on the time zone, weekly boundary, and states that count before implementing the query.
 
 ## Compare two representations
+
+Cover the diagram. Draw two borrower arrows and put both dates beside the drill. What ties Jo to Monday? Give each checkout an identifier to keep its facts together.
+
+```mermaid
+flowchart LR
+    a["L1 · Monday 09:00"] -->|item| x["T-101"]
+    b["L2 · Thursday 14:00"] -->|item| x
+    a -->|borrower| j["Jo"]
+    b -->|borrower| l["Lin"]
+    x -->|model| m["D-18"]
+    y["T-103"] -->|model| m
+```
+
+The sketch isolates the two loans of T-101. Following both arrows from L2 keeps who, what and when together. L3 remains in the table even though we left it out of the drawing.
 
 You could draw an edge from T-101 to Jo labeled “was borrowed by.” It would answer who has ever borrowed that tool. If Jo borrows it twice, recording the same RDF triple twice still gives one edge. The edge cannot express the dates of two separate checkouts.
 
@@ -47,6 +61,13 @@ Answer these on paper before learning any RDF syntax.
 3. How would you test “every Loan involves a Tool” and “every submission must include a tool identifier”?
 
 <details>
+<summary>Show a hint</summary>
+
+Count objects and events separately. Distinguish an empty field from a known absence, then compare requirements on reality with requirements on a submission.
+
+</details>
+
+<details>
 <summary>Worked answers</summary>
 
 1. Give the two physical items and their shared model separate identities. Represent all four loans, each linked to its item and dated individually. Calculate the counts with a query.
@@ -55,4 +76,26 @@ Answer these on paper before learning any RDF syntax.
 
 </details>
 
-[Start Stage 2 · Write the meaning as RDF](06-rdf-to-owl.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/)
+<a name="task-05-b"></a>
+
+**Try it · 05-B**　A library has two copies of one edition with the same ISBN. You find a loan record for just one. Draw a model that supports returns. Is the other copy definitely available today?
+
+<details>
+<summary>Show a hint</summary>
+
+Replace D-18 with an edition and the two drills with copies. Imagine a reservation for the second copy that has not synced.
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+Attach the ISBN to the edition, give each copy an identity, and link the loan to one copy. A pending reservation can make the other copy unavailable.
+
+**Ready to continue?** Distinguish edition and copy, attach the event to the correct copy, and give a counterexample to guaranteed availability. Review Chapter 1 for identity, redraw L1 and L2 for events, or revisit the two situations in Chapter 3 for evidence.
+
+</details>
+
+---
+
+[← Previous · 4. Put the ontology in a system](04-place-in-stack.md) · [Next · 6. Write the meaning as RDF →](06-rdf-to-owl.md)
