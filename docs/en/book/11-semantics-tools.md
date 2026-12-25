@@ -1,8 +1,10 @@
 # 11. Choose semantics, profiles, and tools
 
-[简体中文](../../zh-CN/book/11-semantics-tools.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/11-semantics-tools.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
 
 An RDF parser accepts your Turtle file. There are two more questions to ask. Which structural restrictions does the ontology satisfy? Which reasoning tasks can your chosen tool carry out? The filename suffix alone cannot answer those questions.
+
+<a name="p-9"></a>
 
 ## Direct Semantics and RDF-Based Semantics
 
@@ -14,6 +16,28 @@ Suppose you want Power Tool to be both a class of assets and a catalog entry ass
 
 ## Pick a profile for the actual workload
 
+```mermaid
+flowchart LR
+    w["Main workload"] -->|classify| a["Explore EL"]
+    w -->|rewrite queries| b["Explore QL"]
+    w -->|materialize rules| c["Explore RL"]
+    a --> d["Check axioms and expected answers"]
+    b --> d
+    c --> d
+```
+
+<a name="p-10-1"></a>
+
+**EL**　For a large device taxonomy, try classifying definitions built with intersections and existential restrictions. An exact part count calls for another expressivity check.
+
+<a name="p-10-2"></a>
+
+**QL**　If loans live in relational tables, try rewriting a PowerTool query to account for subclasses. Compare the returned rows with expected instances.
+
+<a name="p-10-3"></a>
+
+**RL**　For a nightly RDF job, materialize inverse links and query the expanded graph. Chapter 12 uses this workflow. Check the rule output and structural conformance separately.
+
 | Profile | Common fit | Question to ask first |
 | --- | --- | --- |
 | EL | Classifying large vocabularies built from many intersections and existential restrictions | Do required expressions use features such as arbitrary union, complement, or cardinality that take the ontology outside EL? |
@@ -21,6 +45,8 @@ Suppose you want Power Tool to be both a class of assets and a catalog entry ass
 | RL | Rules applied to RDF graphs, including materialized inference | Does the ontology pass the structural profile, or do you intend to apply a useful subset of rules to a more general graph? |
 
 Before optimizing, demonstrate the required inference on a small example. Then list the features your real ontology uses and validate its profile. The expanded sample uses functionality, a chain, existential definitions, and qualified cardinality. It passes the DL profile check. The original Python lab applies RL rules and verifies selected consequences. A successful rule run does not prove profile conformance or full DL consistency.
+
+<a name="p-11"></a>
 
 ## Use a tool that answers the question in front of you
 
@@ -40,8 +66,24 @@ Before optimizing, demonstrate the required inference on a small example. Then l
 4. **Entailment.** Try to derive the conclusion in a few premises or construct a counterexample. Check the property direction, equivalence versus subclass, and equality versus difference.
 5. **Visibility.** See whether the query dataset contains the inferred facts or provides entailment. A consequence can be provable without being stored as a triple. Validate the submission graph separately.
 
-**Check.** Protégé shows the drill is a Stored Tool, but a plain RDFLib query over the original Turtle file finds zero such tools. Where do you look first?
+**Predict.** Protégé shows the drill is a Stored Tool, but a plain RDFLib query over the original Turtle file finds zero such tools. Where do you look first?
 
-**Answer.** Check the query dataset for inferred facts, the vocabulary's full IRIs, and the property direction. The ontology can be correct even when the original asserted graph does not match the query.
+<details>
+<summary>Show a hint</summary>
 
-[Start Stage 3 · Build and test an extension](12-capstone.md) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT profile validation](https://robot.obolibrary.org/validate-profile.html)
+Compare what the two tools actually read. Which dataset includes inferred types?
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+Check the query dataset for inferred facts, the vocabulary's full IRIs, and the property direction. The ontology can be correct even when the original asserted graph does not match the query.
+
+</details>
+
+[Primer §9](https://www.w3.org/TR/owl2-primer/#OWL_2_DL_and_OWL_2_Full) · [Primer §10.1](https://www.w3.org/TR/owl2-primer/#OWL_2_EL) · [Primer §10.2](https://www.w3.org/TR/owl2-primer/#OWL_2_QL) · [Primer §10.3](https://www.w3.org/TR/owl2-primer/#OWL_2_RL) · [Primer §11](https://www.w3.org/TR/owl2-primer/#OWL_Tools) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT profile validation](https://robot.obolibrary.org/validate-profile.html)
+
+---
+
+[← Previous · 10. Datatypes, annotations, and ontology versions](10-datatypes-metadata.md) · [Next · 12. Read three kinds of lab results →](12-capstone.md)

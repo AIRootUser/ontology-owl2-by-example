@@ -23,6 +23,8 @@
 | Profile | 语言子集 | A restricted group of OWL 2 constructs such as EL, QL, or RL |
 | Focus node | 焦点节点 | The node a SHACL shape evaluates |
 
+<a name="p-12"></a>
+
 ## Read in this order
 
 1. Start with the RDF data model and the Turtle notation. [RDF 1.1 Primer](https://www.w3.org/TR/rdf11-primer/) · [Turtle](https://www.w3.org/TR/turtle/)

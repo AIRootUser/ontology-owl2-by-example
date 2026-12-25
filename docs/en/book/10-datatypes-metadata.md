@@ -1,10 +1,22 @@
 # 10. Datatypes, annotations, and ontology versions
 
-[简体中文](../../zh-CN/book/10-datatypes-metadata.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/10-datatypes-metadata.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
 
 The library wants to classify loans planned for 1 through 24 whole hours as short loans. Decide who supplies the duration, how units are normalized, and whether the upper endpoint is included. OWL can classify an individual from that normalized value. Compute the elapsed time from two timestamps in the data pipeline or source system.
 
+<a name="p-7"></a>
+
 ## Values, data ranges, and restrictions on individuals
+
+```mermaid
+flowchart LR
+    h["Planned hours"] --> a["12 hours"]
+    h --> b["25 hours"]
+    a --> c["A qualifying value exists"]
+    b --> d["This value lies outside"]
+    c --> e["ShortLoan follows"]
+    d --> f["Could another value qualify?"]
+```
 
 A datatype gives you a set of values such as the integers. A facet selects values from that set. Applied together, `minInclusive 1` and `maxInclusive 24` keep the integer endpoints. Using an exclusive facet removes the respective endpoint.
 
@@ -30,11 +42,15 @@ This definition contains integer values. Short Loan contains individual loan eve
 
 You can also take intersections, unions, and complements of data ranges. “1 through 24 or 48 through 72” names a union of two intervals. Check that your tool supports the datatypes and facets involved. Validate units and representations before running a reasoner, particularly when the original file supplies `"12"` as a string.
 
+<a name="p-8-1"></a>
+
 ## Document the entity, the axiom, or the whole ontology
 
 An entity annotation may carry a label, synonym, or definition for a reader. An axiom annotation can record the source or rationale for one modeling decision. An ontology annotation describes the whole ontology, for example its title, maintainer, or version description.
 
 In the [sample](../../../examples/owl2/library.ttl), an `owl:Axiom` node points to the source, property, and target of the subclass statement and carries a `sourceNote`. The actual subclass triple stays in the graph. Under Direct Semantics, removing the note does not change class membership. To make a policy affect reasoning, express its logical content as an axiom where appropriate.
+
+<a name="p-8-3"></a>
 
 ## Keep declarations, identifiers, and imports separate
 
@@ -46,6 +62,28 @@ In the [sample](../../../examples/owl2/library.ttl), an `owl:Axiom` node points 
 
 **Exercise.** A maintainer removes the disjointness of Tool and Site and marks the release backward-compatible. What test would you run?
 
-**Answer.** The old release is inconsistent if an individual is asserted to belong to both classes. The new release may accept it. Run the counterexample on both and inspect whether downstream queries or validation relied on that disjointness.
+<details>
+<summary>Show a hint</summary>
 
-[Next · Choose semantics, profiles, and tools](11-semantics-tools.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+Try putting one individual in both formerly disjoint classes in each version.
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+The old release is inconsistent if an individual is asserted to belong to both classes. The new release may accept it. Run the counterexample on both and inspect whether downstream queries or validation relied on that disjointness.
+
+</details>
+
+<a name="p-8-2"></a>
+
+### Does renaming a file change the dependency?
+
+Two teams may abbreviate the same IRI with `tools:` and `lib:`. Both still refer to the same name. Conversely, with an unchanged file name and prefix, a new import version could introduce a disjointness axiom. Record the ontology IRI, version IRI and the file actually loaded. Compare versions using the overlap test above.
+
+[Primer §7](https://www.w3.org/TR/owl2-primer/#Advanced_Use_of_Datatypes) · [Primer §8.1](https://www.w3.org/TR/owl2-primer/#Annotating_Axioms_and_Entities) · [Primer §8.2](https://www.w3.org/TR/owl2-primer/#Ontology_Management) · [Primer §8.3](https://www.w3.org/TR/owl2-primer/#Entity_Declarations) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
+
+---
+
+[← Previous · 9. Design property chains and identity rules](09-property-rules.md) · [Next · 11. Choose semantics, profiles, and tools →](11-semantics-tools.md)

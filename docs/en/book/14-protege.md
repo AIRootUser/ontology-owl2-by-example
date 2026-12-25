@@ -1,6 +1,22 @@
-# 14. Inspect inferred facts in Protégé
+# 14. Inspect inferences and diagnose a conflict
 
-[简体中文](../../zh-CN/book/14-protege.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/14-protege.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
+
+## Two ways to inspect a result
+
+Use route A for a graphical walkthrough, or go straight to [route B](#cli) for the command line. The datasets are separate. Both demonstrate classification and inconsistency. The lower path shows the conflict in route A.
+
+```mermaid
+flowchart LR
+    d["Drill is a tool"] --> a["Both conditions"]
+    s["Kept at some site"] --> a
+    a --> i["StoredTool"]
+    b["Use drill as location"] --> c["Range implies Site"]
+    d --> e["Disjointness conflict"]
+    c --> e
+```
+
+## Route A · Open the small lab in Protégé
 
 1. Download [Protégé Desktop](https://github.com/protegeproject/protege/releases) for your operating system.
 2. In a text editor, copy [ontology.ttl](../../../examples/tool-library/ontology.ttl) to a temporary file named `tool-library.ttl`. Append the contents of [data.ttl](../../../examples/tool-library/data.ttl). The repeated prefixes have the same values.
@@ -12,6 +28,46 @@ Expect the drill and ladder to appear as instances of Stored Tool. Power Tool is
 
 **Exercise.** In your temporary file, add `lib:ladder lib:keptAt lib:drill .` and reopen it. Start the reasoner and check consistency. Then delete the added triple.
 
-**Check.** The added relation forces the drill to be a Site while it is already a Tool. The disjointness axiom makes the ontology inconsistent.
+<details>
+<summary>Show a hint</summary>
 
-[Glossary and reading list](reference.md) · [Primer topic map](coverage.md) · [Gene Ontology Protégé tutorial](https://github.com/geneontology/protege-tutorial)
+Follow the new edge to its object and check the range of `keptAt`.
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+The added relation forces the drill to be a Site while it is already a Tool. The disjointness axiom makes the ontology inconsistent.
+
+</details>
+
+<a name="cli"></a>
+
+## Route B · Inspect the full sample on the command line
+
+Use the [setup and commands](../../../examples/owl2/README.md#english) to prepare JDK 17 and ROBOT, then run `CheckLibrary.java`. The program checks the DL profile and uses a separate in-memory copy for the conflict. Locate `Classified by a definition` and `Two known distinct sites`.
+
+<a name="task-14-b"></a>
+
+**Try it · 14-B**　Why does a second normal site cause a conflict? Would functionality and the two links alone conflict without explicit difference?
+
+<details>
+<summary>Show a hint</summary>
+
+Functionality counts distinct objects.
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+Functionality identifies the two locations, while the sample declares them different. With just functionality and the two edges, both names can denote one place. Route A conflicts through disjoint classes, so the two repairs differ.
+
+</details>
+
+[Gene Ontology Protégé tutorial](https://github.com/geneontology/protege-tutorial)
+
+---
+
+[← Previous · 13. Query with SPARQL and validate with SHACL](13-query-validation.md) · [Next · 15. Capstone · Model and verify North Site →](15-north-site.md)

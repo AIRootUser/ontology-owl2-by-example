@@ -1,6 +1,10 @@
 # 9. Design property chains and identity rules
 
-[简体中文](../../zh-CN/book/09-property-rules.md) · [Learning path](../../../README.md)
+[简体中文](../../zh-CN/book/09-property-rules.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Topic map](coverage.md)
+
+<a name="p-6-1"></a>
+
+**Predict first.** Jo manages East, and East stores the drill. Do these facts alone imply that Jo covers the drill? Record a prediction before reaching the chain.
 
 A property describes a set of ordered pairs. Advanced property axioms describe how edges constrain one another across the domain. Ask which new edges must follow, and which combinations your domain rules out.
 
@@ -18,7 +22,18 @@ A property describes a set of ordered pairs. Advanced property axioms describe h
 
 Reflexivity is global. To give just the sites a self-link, use a class axiom such as `Site SubClassOf reachableFrom Self`. OWL 2 DL places limits on the properties used in a `Self` expression and in several of the characteristics above.
 
+<a name="p-6-2"></a>
+
 ## Follow a chain of different edges
+
+```mermaid
+flowchart LR
+    j["jo"] -->|managesSite| e["eastSite"]
+    e -->|stores| d["drill"]
+    j -.->|coversTool| d
+```
+
+The chain axiom justifies the dotted edge. Without it, a model with the two solid edges and an empty `coversTool` relation is possible. If the input instead records `drill → keptAt → eastSite`, the inverse axiom can supply the missing `stores` step.
 
 ~~~turtle
 lib:coversTool owl:propertyChainAxiom ( lib:managesSite lib:stores ) .
@@ -27,6 +42,8 @@ lib:coversTool owl:propertyChainAxiom ( lib:managesSite lib:stores ) .
 If Jo manages East Site and East Site stores the drill, Jo covers the drill. Reversing the list changes how the links must connect. The ontology first uses an inverse axiom to derive that East Site stores the drill, then connects that fact to Jo's management relation. The path does not establish anything about today's availability.
 
 OWL 2 DL requires **simple object properties** for uses such as cardinality, `Self`, functionality, inverse functionality, asymmetry, irreflexivity, and property disjointness. A transitive property and the output of a property chain are common examples of non-simple properties. Avoid imposing `max 1` on `coversTool`. If a coordinator can designate one primary tool, give the designation a separate simple relation and constrain that. If the requirement is a rule about a derived dataset, validate or query that dataset. The global restrictions also govern the regularity of property hierarchies, so use a profile checker on the combined ontology.
+
+<a name="p-6-3"></a>
 
 ## A key derives identity
 
@@ -40,6 +57,24 @@ Under Direct Semantics, the key acts on named individuals in the specified class
 
 **Exercise.** Give the drill one more normal storage site, West Site. The sample says East Site and West Site are different. What follows? Now consider only the functional property and the two location assertions, without a fact that distinguishes the sites.
 
-**Answer.** With the explicit difference the ontology is inconsistent. With just the functional property and its two assertions, the two names must denote the same place. There is no instruction to pick whichever assertion arrived last.
+<details>
+<summary>Show a hint</summary>
 
-[Next · Datatypes, annotations, and ontology versions](10-datatypes-metadata.md) · [W3C OWL 2 Primer](https://www.w3.org/TR/owl2-primer/) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
+Draw both normal sites. Can they coincide? Must they differ?
+
+</details>
+
+<details>
+<summary>Check your reasoning</summary>
+
+With the explicit difference the ontology is inconsistent. With just the functional property and its two assertions, the two names must denote the same place. There is no instruction to pick whichever assertion arrived last.
+
+</details>
+
+**Check your reasoning.** Locate `jo`, `drill` and `drillFromRepair` in the [data](../../../examples/owl2/library.ttl). Follow the [lab](../../../examples/owl2/README.md#english) and match the `Property chain`, `Keys use both fields` and `Two known distinct sites` checks in [CheckLibrary.java](../../../examples/owl2/CheckLibrary.java).
+
+[Primer §6.1](https://www.w3.org/TR/owl2-primer/#Property_Characteristics) · [Primer §6.2](https://www.w3.org/TR/owl2-primer/#Property_Chains) · [Primer §6.3](https://www.w3.org/TR/owl2-primer/#Keys) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
+
+---
+
+[← Previous · 8.4. How many distinct states are on the list?](08d-enumeration.md) · [Next · 10. Datatypes, annotations, and ontology versions →](10-datatypes-metadata.md)

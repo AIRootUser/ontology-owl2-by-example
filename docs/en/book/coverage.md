@@ -2,21 +2,39 @@
 
 [简体中文](../../zh-CN/book/coverage.md) · [Learning path](../../../README.md)
 
-Use this table to check your progress. The course teaches the topics directly through an original tool library example. The W3C document remains useful for checking precise terminology and corner cases.
+Try the question on the right, open the local explanation in the middle, then check the linked Primer section on the left. The Primer appendix uses family relationships. The course applies the method to a tool library.
 
-| Primer section | Where to study it here | What you should be able to explain |
+| Original | In this book | Can you explain it? |
 | --- | --- | --- |
-| §1–3 Purpose, syntaxes, and knowledge modeling | [Chapters 1–5, from a question to a testable model](01-why-ontology.md), [Chapter 6, RDF and OWL syntaxes](06-rdf-to-owl.md) | Why do two columns named location need different properties? |
-| §4.1–4.3 Classes, individuals, hierarchies, and disjointness | [Chapter 2](02-building-blocks.md), [Chapter 7](07-core-owl.md) | When do two things asserted about an individual's type become inconsistent? |
-| §4.4–4.6 Object properties, property hierarchies, domain, and range | [Chapter 7](07-core-owl.md) | Does a domain axiom supply a type or require that a file explicitly supplies one? |
-| §4.7 Equality and inequality | [Chapter 3](03-thinking-in-models.md), [Chapter 7](07-core-owl.md) | How can two names identify the same drill? |
-| §4.8 Datatypes | [Chapter 6](06-rdf-to-owl.md), [Chapter 7](07-core-owl.md) | Why would you preserve leading zeros in an asset code? |
-| §5.1–5.4 Complex classes, restrictions, cardinality, and enumeration | [Chapter 8](08-class-expressions.md) | Why can an empty box satisfy `only`, and why is one visible edge not proof of `exactly 1`? |
-| §6.1–6.3 Property characteristics, chains, and keys | [Chapter 9](09-property-rules.md) | How does a coordinator reach a tool through two properties, and what can a composite key entail? |
-| §7 Advanced datatypes | [Chapter 10, data ranges](10-datatypes-metadata.md) | What follows for a loan of six hours or one of 25? |
-| §8 Annotations, ontology management, and declarations | [Chapter 10, metadata and versions](10-datatypes-metadata.md) | How do prefixes, imports, physical locations, and version IRIs differ? |
-| §9 OWL 2 DL and OWL 2 Full | [Chapter 11, semantics and structural restrictions](11-semantics-tools.md) | How can an IRI play both a class role and an individual role in DL? |
-| §10 OWL 2 EL, QL, and RL | [Chapter 11, workload and profile](11-semantics-tools.md) | Why does a successful rule run not certify RL conformance? |
-| §11–13 Tools, further reading, and complete sample | [Chapter 12](12-capstone.md), [Chapter 13 on queries and validation](13-query-validation.md), [Chapter 14 on Protégé](14-protege.md), [complete example and verification](../../../examples/owl2/README.md), [references](reference.md) | Can you write and test an entailment, a non-entailment, and a contradiction? |
+| [§1.1](https://www.w3.org/TR/owl2-primer/#Guide_to_this_Document) | [Reading guide](01-why-ontology.md#p-1-1) | Which three kinds of information go on the first sketch? |
+| [§1.2](https://www.w3.org/TR/owl2-primer/#OWL_Syntaxes) | [OWL syntaxes](06-rdf-to-owl.md#p-1-2) | What stays fixed when syntax changes? |
+| [§2](https://www.w3.org/TR/owl2-primer/#What_is_OWL_2.3F) | [What OWL can answer](01-why-ontology.md#p-2) | Why does a known site leave availability undecided? |
+| [§3](https://www.w3.org/TR/owl2-primer/#Modeling_Knowledge:_Basic_Notions) | [Models and entailment](03-thinking-in-models.md#p-3) | Can two situations fit the same evidence yet disagree? |
+| [§4.1](https://www.w3.org/TR/owl2-primer/#Classes_and_Instances) | [Classes and instances](02-building-blocks.md#p-4-1) | How do the item and its class differ? |
+| [§4.2](https://www.w3.org/TR/owl2-primer/#Class_Hierarchies) | [Hierarchy and equivalence](07-core-owl.md#p-4-2) | Which direction does each inclusion license? |
+| [§4.3](https://www.w3.org/TR/owl2-primer/#Class_Disjointness) | [Disjointness](07-core-owl.md#p-4-3) | Which extra type contradicts Tool? |
+| [§4.4](https://www.w3.org/TR/owl2-primer/#Object_Properties) | [Object properties](02-building-blocks.md#p-4-4) | Why do a model and a code need different properties? |
+| [§4.5](https://www.w3.org/TR/owl2-primer/#Property_Hierarchies) | [Property hierarchies](07-core-owl.md#p-4-5) | How do we obtain the inverse storage link? |
+| [§4.6](https://www.w3.org/TR/owl2-primer/#Domain_and_Range_Restrictions) | [Domain and range](07-core-owl.md#p-4-6) | What types follow at both ends of an edge? |
+| [§4.7](https://www.w3.org/TR/owl2-primer/#Equality_and_Inequality_of_Individuals) | [Identity and difference](07-core-owl.md#p-4-7) | How can two names refer to one item? |
+| [§4.8](https://www.w3.org/TR/owl2-primer/#Datatypes) | [Datatypes and literals](07-core-owl.md#p-4-8) | When do leading zeros matter? |
+| [§5.1](https://www.w3.org/TR/owl2-primer/#Complex_Classes) | [Complex classes](08-class-expressions.md#p-5-1) | Which axiom lets you pack the wrench? |
+| [§5.2](https://www.w3.org/TR/owl2-primer/#Property_Restrictions) | [Property restrictions](08b-restrictions.md#p-5-2) | How does zero differ from no records? |
+| [§5.3](https://www.w3.org/TR/owl2-primer/#Property_Cardinality_Restrictions) | [Cardinality](08c-cardinality.md#p-5-3) | What would prove an upper bound? |
+| [§5.4](https://www.w3.org/TR/owl2-primer/#Enumeration_of_Individuals) | [Enumeration](08d-enumeration.md#p-5-4) | Does a fourth name add a state? |
+| [§6.1](https://www.w3.org/TR/owl2-primer/#Property_Characteristics) | [Property characteristics](09-property-rules.md#p-6-1) | When does functionality force identity? |
+| [§6.2](https://www.w3.org/TR/owl2-primer/#Property_Chains) | [Property chains](09-property-rules.md#p-6-2) | Does coverage follow without the chain? |
+| [§6.3](https://www.w3.org/TR/owl2-primer/#Keys) | [Keys](09-property-rules.md#p-6-3) | Why do matching codes alone fail to merge the tools? |
+| [§7](https://www.w3.org/TR/owl2-primer/#Advanced_Use_of_Datatypes) | [Data ranges](10-datatypes-metadata.md#p-7) | What does 25 hours leave undecided? |
+| [§8.1](https://www.w3.org/TR/owl2-primer/#Annotating_Axioms_and_Entities) | [Annotations](10-datatypes-metadata.md#p-8-1) | Does removing a source note change classification? |
+| [§8.2](https://www.w3.org/TR/owl2-primer/#Ontology_Management) | [Ontology management](10-datatypes-metadata.md#p-8-2) | How do prefixes and imports differ? |
+| [§8.3](https://www.w3.org/TR/owl2-primer/#Entity_Declarations) | [Declarations](10-datatypes-metadata.md#p-8-3) | Does declaring a class require a member? |
+| [§9](https://www.w3.org/TR/owl2-primer/#OWL_2_DL_and_OWL_2_Full) | [DL and Full](11-semantics-tools.md#p-9) | Does punning transfer a fact from an individual to all class members? |
+| [§10.1](https://www.w3.org/TR/owl2-primer/#OWL_2_EL) | [EL](11-semantics-tools.md#p-10-1) | Why check an exact count before choosing EL? |
+| [§10.2](https://www.w3.org/TR/owl2-primer/#OWL_2_QL) | [QL](11-semantics-tools.md#p-10-2) | How can a relational query use a subclass? |
+| [§10.3](https://www.w3.org/TR/owl2-primer/#OWL_2_RL) | [RL](11-semantics-tools.md#p-10-3) | Does a successful run certify conformance? |
+| [§11](https://www.w3.org/TR/owl2-primer/#OWL_Tools) | [Tools](11-semantics-tools.md#p-11) | Which graph does the query see? |
+| [§12](https://www.w3.org/TR/owl2-primer/#What_To_Read_Next) | [Further reading](reference.md#p-12) | Where would you verify a semantic or structural claim? |
+| [§13](https://www.w3.org/TR/owl2-primer/#Appendix:_The_Complete_Sample_Ontology) | [Working with a complete example](15-north-site.md#p-13) | Can you verify a new site from asserted facts alone? |
 
-[W3C OWL 2 Primer (Second Edition)](https://www.w3.org/TR/owl2-primer/)
+**Practice**　[Combinations](08-class-expressions.md#task-08-a) · [Restrictions](08b-restrictions.md#task-08-b) · [Counts](08c-cardinality.md#task-08-c) · [Enumeration](08d-enumeration.md#task-08-d) · [Full lab](../../../examples/owl2/README.md#english)
