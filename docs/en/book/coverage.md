@@ -17,6 +17,6 @@ Use this table to check your progress. The course teaches the topics directly th
 | §8 Annotations, ontology management, and declarations | [Chapter 10, metadata and versions](10-datatypes-metadata.md) | How do prefixes, imports, physical locations, and version IRIs differ? |
 | §9 OWL 2 DL and OWL 2 Full | [Chapter 11, semantics and structural restrictions](11-semantics-tools.md) | How can an IRI play both a class role and an individual role in DL? |
 | §10 OWL 2 EL, QL, and RL | [Chapter 11, workload and profile](11-semantics-tools.md) | Why does a successful rule run not certify RL conformance? |
-| §11–13 Tools, further reading, and complete sample | [Chapter 12](12-capstone.md), [complete example and verification](../../../examples/owl2/README.md), [references](../reference.md) | Can you write and test an entailment, a non-entailment, and a contradiction? |
+| §11–13 Tools, further reading, and complete sample | [Chapter 12](12-capstone.md), [Chapter 13 on queries and validation](13-query-validation.md), [Chapter 14 on Protégé](14-protege.md), [complete example and verification](../../../examples/owl2/README.md), [references](reference.md) | Can you write and test an entailment, a non-entailment, and a contradiction? |
 
 [W3C OWL 2 Primer (Second Edition)](https://www.w3.org/TR/owl2-primer/)

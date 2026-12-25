@@ -6,9 +6,37 @@ Add a new site to the tool library. The model should discover which tools its co
 
 ## Begin with a smaller experiment
 
-Run the [quick lab](../../../README.md#try-the-lab). The same SPARQL query returns zero rows on the asserted graph and two after rule expansion. Then inspect the SHACL result for an item with no code. Follow the [query and validation walkthrough](../05-query-validation.md) if you want to see each step.
+Run the [quick lab](../../../README.md#try-the-lab). The same SPARQL query returns zero rows on the asserted graph and two after rule expansion. Then inspect the SHACL result for an item with no code. Follow the [query and validation walkthrough](13-query-validation.md) if you want to see each step.
 
-Next open the expanded [OWL 2 DL example](../../../examples/owl2/library.ttl). It uses a separate namespace and can be opened on its own. The [instructions](../../../examples/owl2/README.md) show how to run a DL profile check and HermiT entailment checks. If you follow the [Protégé walkthrough](../06-protege.md), load this single file instead of joining the two quick-lab files.
+### Warm-up · Why did the West Site wrench disappear from the results?
+
+West Site receives a wrench. Your revised model should answer two questions. Which tools does West Site store? Which tools have records that pass the asset code requirements?
+
+1. Copy the entire [quick lab directory](../../../examples/tool-library) and edit the copy of `data.ttl`. Add `westSite` as a Site and `wrench` as a Tool, then record where the wrench is kept and assign T-201.
+2. In the copy of `find-tools.rq`, change `lib:eastSite` to `lib:westSite`. Run the copied `run.py` without `--check` because the verification mode expects the original answers.
+3. Replace the semicolon after `lib:westSite` in the wrench record with a period, delete the code line, and run again. Look at the SHACL result for the base data separately from the result that also includes the intentionally incomplete sander. Restore the code to pass the base check again.
+
+<details>
+<summary>Worked answer</summary>
+
+Append this to the copy of `data.ttl`.
+
+~~~turtle
+lib:westSite a owl:NamedIndividual, lib:Site .
+lib:wrench a owl:NamedIndividual, lib:Tool ;
+    lib:keptAt lib:westSite ;
+    lib:assetCode "T-201" .
+~~~
+
+With the West Site query, there are zero rows before inference and one row afterward, `lib:wrench T-201`. The base records conform. Removing the code makes the base records fail and removes the wrench from the query output, since the query requires a code. The inverse relation and inferred type still follow from the remaining statements.
+
+</details>
+
+**Further exercise.** The same wrench went out twice. Who borrowed it each time, when, and which loans have a return date? Use the [loan model from Chapter 5](05-design-method.md) to give each loan a separate record linked to the tool, borrower, and dates. Write a query that uses `OPTIONAL` for the return date so it keeps loans that lack this value.
+
+### Switch to the North Site project
+
+Leave your West Site changes in the copy of the quick lab. North Site uses the [expanded OWL 2 DL example](../../../examples/owl2/library.ttl). The two datasets expand `lib:` to different namespaces. Follow the [instructions](../../../examples/owl2/README.md) to run the DL profile and HermiT entailment checks. If you use the [Protégé walkthrough in Chapter 14](14-protege.md), open `library.ttl` on its own and start at the reasoner step.
 
 ## Write the expected answers before the axioms
 
@@ -86,4 +114,4 @@ lib:loanNorth a owl:NamedIndividual ;
 
 Model course registration on paper. Distinguish a course, an offering in a particular term, and a registration. Decide what evidence and mechanism would answer “Who enrolled?”, “Must a submitted offering record name a teacher?”, and “Has this learner definitely not registered?” Use a counterexample such as one course taught by different teachers in two terms. Write the competency questions and expected answers first. Decide which requirements belong in OWL and which need validation or a query over operational records.
 
-[Where the W3C Primer topics are taught](coverage.md) · [Learning path](../../../README.md)
+[Next · Query with SPARQL and validate with SHACL](13-query-validation.md) · [Where the W3C Primer topics are taught](coverage.md) · [Learning path](../../../README.md)
