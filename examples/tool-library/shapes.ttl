@@ -1,0 +1,12 @@
+@prefix lib: <https://example.org/tool-library#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+lib:ToolShape a sh:NodeShape ;
+    sh:targetClass lib:Tool ;
+    sh:property [
+        sh:path lib:assetCode ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string
+    ] .

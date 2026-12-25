@@ -1,0 +1,8 @@
+PREFIX lib: <https://example.org/tool-library#>
+
+SELECT ?tool ?code WHERE {
+    lib:eastSite lib:stores ?tool .
+    ?tool a lib:StoredTool ;
+          lib:assetCode ?code .
+}
+ORDER BY ?code

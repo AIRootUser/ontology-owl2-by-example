@@ -1,0 +1,10 @@
+@prefix lib: <https://example.org/tool-library#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+lib:eastSite a owl:NamedIndividual, lib:Site .
+lib:drill a owl:NamedIndividual, lib:PowerTool ;
+    lib:keptAt lib:eastSite ;
+    lib:assetCode "T-101" .
+lib:ladder a owl:NamedIndividual, lib:Tool ;
+    lib:keptAt lib:eastSite ;
+    lib:assetCode "T-102" .

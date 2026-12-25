@@ -1,0 +1,6 @@
+@prefix lib: <https://example.org/tool-library#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# Extra records to add to data.ttl for the negative SHACL exercise.
+lib:sander a owl:NamedIndividual, lib:PowerTool ;
+    lib:keptAt lib:eastSite .
