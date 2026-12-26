@@ -22,6 +22,8 @@ jobs:
         run: python examples/fieldwork/check.py
       - name: Check loan reports, shapes and the offline snapshot
         run: python examples/loans/check.py
+      - name: Check enterprise mapping, agent tool boundaries and reservations
+        run: python examples/fulfillment/test_lab.py
 
   owl2-dl:
     runs-on: ubuntu-latest
@@ -39,6 +41,8 @@ jobs:
           echo "53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26  $RUNNER_TEMP/robot.jar" | sha256sum --check
       - name: Check DL profile and entailments
         run: java -cp "$RUNNER_TEMP/robot.jar" examples/owl2/CheckLibrary.java examples/owl2/library.ttl
+      - name: Check the enterprise vocabulary against OWL 2 DL
+        run: java -jar "$RUNNER_TEMP/robot.jar" validate-profile --profile DL --input examples/fulfillment/model.ttl
       - name: Compare all 16 offline exercise results with HermiT
         run: java -cp "$RUNNER_TEMP/robot.jar" examples/owl2/CheckRestrictions.java examples/owl2
       - name: Check the repair assignment and its reference solution
