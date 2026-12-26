@@ -1,0 +1,9 @@
+PREFIX : <https://example.org/workshop#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?item ?label WHERE {
+  ?item :category ?concept .
+  ?concept skos:broader+ :equipment ;
+           skos:prefLabel ?label .
+  FILTER (LANGMATCHES(LANG(?label), "zh"))
+}
+ORDER BY ?item

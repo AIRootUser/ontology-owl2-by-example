@@ -110,4 +110,4 @@ Both loans have a checkout time. The second has no binding for the return time. 
 
 ---
 
-[← Previous · 12. Read three kinds of lab results](12-capstone.md) · [Next · 14. Inspect inferences and diagnose a conflict →](14-protege.md)
+[← Previous · 12. Read three kinds of lab results](12-capstone.md) · [Next · 13.2. Why did two loans turn into four? →](13b-weekly.md)

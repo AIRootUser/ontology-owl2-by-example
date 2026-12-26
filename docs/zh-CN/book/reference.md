@@ -22,6 +22,13 @@
 | 导入闭包 | Import closure | 当前本体及它直接、间接导入的本体 |
 | 语言子集 | Profile | 对 OWL 2 表达构造做限制的子集，例如 EL、QL、RL |
 | 焦点节点 | Focus node | 一个 SHACL 形状当前检验的节点 |
+| 概念体系 | Concept scheme | 整理一组受控概念的词表，可与别的词表建立映射 |
+| 观测 | Observation | 一次产生特定结果的测量或判断，保留对象、性质和时间 |
+| 解映射 | Solution mapping | 查询变量与具体 RDF 项的一组绑定，多组绑定可能投影成相同的行 |
+| 校验目标 | Target | 选出应当接受某个形状检查的节点 |
+| 回归测试 | Regression test | 改动后重新验证原本成立的预期行为 |
+
+[七个项目精读与本地练习](field-guide.md)
 
 <a name="p-12"></a>
 

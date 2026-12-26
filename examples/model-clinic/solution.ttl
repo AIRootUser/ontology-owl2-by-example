@@ -1,0 +1,28 @@
+@prefix : <https://example.org/clinic#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/clinic> a owl:Ontology .
+
+:Tool a owl:Class ; owl:disjointWith :Site .
+:Site a owl:Class .
+:Ticket a owl:Class .
+:locatedAt a owl:ObjectProperty .
+:hasTicket a owl:ObjectProperty .
+
+:MobileBench a owl:Class ;
+    rdfs:subClassOf :Tool,
+        [ a owl:Restriction ; owl:onProperty :locatedAt ; owl:someValuesFrom :Site ] .
+
+:TicketedTool a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :Tool
+            [ a owl:Restriction ; owl:onProperty :hasTicket ; owl:someValuesFrom :Ticket ]
+        )
+    ] .
+
+:drill a owl:NamedIndividual, :Tool ; :hasTicket :job7 .
+:job7 a owl:NamedIndividual, :Ticket .
+:saw a owl:NamedIndividual, :Tool .

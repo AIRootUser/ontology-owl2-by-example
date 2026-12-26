@@ -89,4 +89,4 @@ The small lab expands `lib:drill` to `https://example.org/tool-library#drill`. T
 
 ---
 
-[← Previous · 5. Design an ontology you can test](05-design-method.md) · [Next · 7. Write your first OWL axioms →](07-core-owl.md)
+[← Previous · 5. Design an ontology you can test](05-design-method.md) · [Next · 6.2. When two catalogs say “drill” →](06b-catalogs.md)

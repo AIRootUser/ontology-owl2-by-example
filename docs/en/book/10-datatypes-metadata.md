@@ -86,4 +86,4 @@ Two teams may abbreviate the same IRI with `tools:` and `lib:`. Both still refer
 
 ---
 
-[← Previous · 9. Design property chains and identity rules](09-property-rules.md) · [Next · 11. Choose semantics, profiles, and tools →](11-semantics-tools.md)
+[← Previous · 9. Design property chains and identity rules](09-property-rules.md) · [Next · 10.2. Reuse a model for observations →](10b-observations.md)

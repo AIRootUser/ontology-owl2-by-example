@@ -93,4 +93,4 @@ lib:drill a lib:PowerTool ;
 
 ---
 
-[← 上一节 · 第五章　从一个问题做到一套可验收的本体](05-design-method.md) · [下一节 · 第七章　建立类层级，连接事实，辨认身份 →](07-core-owl.md)
+[← 上一节 · 第五章　从一个问题做到一套可验收的本体](05-design-method.md) · [下一节 · 6.2　同叫“电钻”，为什么不能合并？ →](06b-catalogs.md)

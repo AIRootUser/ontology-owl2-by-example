@@ -1,0 +1,11 @@
+PREFIX : <https://example.org/loans#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?tool (COUNT(*) AS ?rows) (COUNT(DISTINCT ?loan) AS ?events)
+WHERE {
+  ?loan a :Loan ; :tool ?tool ; :out ?time .
+  FILTER (?time >= "2026-06-01T00:00:00Z"^^xsd:dateTime &&
+          ?time <  "2026-06-08T00:00:00Z"^^xsd:dateTime)
+  ?tool :tag ?tag .
+}
+GROUP BY ?tool
+ORDER BY ?tool

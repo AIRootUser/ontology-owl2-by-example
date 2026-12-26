@@ -96,6 +96,8 @@ Attach the ISBN to the edition, give each copy an identity, and link the loan to
 
 </details>
 
+Keep the three slips. [Lesson 13.2](13b-weekly.md) turns this question into a working report and tests it with multiple tags and tied times.
+
 ---
 
 [← Previous · 4. Put the ontology in a system](04-place-in-stack.md) · [Next · 6. Write the meaning as RDF →](06-rdf-to-owl.md)

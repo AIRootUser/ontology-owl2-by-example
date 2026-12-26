@@ -11,3 +11,15 @@ For a pull request, update both editions if possible. Use the same IRIs and expe
 Run `python examples/check_book.py` from the repository root to check navigation, local anchors, shared snippets and Primer links. If you change the full example, run both [HermiT checks](examples/owl2/README.md#english), including the offline exercise.
 
 在仓库根目录运行 `python examples/check_book.py`，检查双语导航、站内锚点、共享片段和 Primer 链接。修改完整案例时，运行[两组 HermiT 检查](examples/owl2/README.md#简体中文)，包括离线练习。
+
+## 进阶练习 · Advanced exercises
+
+在仓库根目录执行以下命令。将 jar 路径换成本机路径。[待修模型](examples/model-clinic/starter.ttl)故意失败 B、C、E、F，参考解要全部通过。更新周报快照时，同步检查[离线实验](examples/loans/report.html)和[课程数据](examples/loans/loans.ttl)。开源项目导读使用带提交 SHA 的具体文件链接。更新引用时，在两个版本中同步行号，核实代码、适用条件和练习答案。
+
+Run from the repository root with your local jar path. The [starter](examples/model-clinic/starter.ttl) must fail B, C, E and F. The reference model must pass every check. Keep the [offline lab](examples/loans/report.html) synchronized with [the loan data](examples/loans/loans.ttl). Pin source readings to specific files and commit SHAs. When updating a source, check the relevant lines, assumptions and exercise results in both editions.
+
+~~~sh
+python examples/fieldwork/check.py
+python examples/loans/check.py
+java -cp /path/to/robot.jar examples/model-clinic/CheckRepair.java examples/model-clinic/solution.ttl
+~~~

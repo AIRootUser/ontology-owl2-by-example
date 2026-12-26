@@ -1,0 +1,88 @@
+# Stage 2 assessment · Repair an ontology
+
+[简体中文](../../zh-CN/book/11b-repair.md) · [Learning path](../../../README.md) · [Glossary](reference.md) · [Source guide](field-guide.md)
+
+The library wants to register mobile workbenches and list tools with service tickets. The file opens and the reasoner says it is consistent. Adding the first bench makes it inconsistent. Meanwhile a drill with a ticket never appears on the list.
+
+**Assignment.** Save a copy of the [starter](../../../examples/model-clinic/starter.ttl) as `mine.ttl` at the repository root. Preserve the items, ticket and decision that tools and sites are disjoint. Repair the two modeling mistakes with general axioms. You can start on paper.
+
+## Agree on seven acceptance tests
+
+| ID | Required behavior |
+| --- | --- |
+| A | Tools and sites remain disjoint |
+| B | It is possible for a mobile bench to exist |
+| C | Every mobile bench is a tool located at some site |
+| D | Every ticketed tool is a tool with at least one ticket |
+| E | Anything meeting both conditions qualifies as a ticketed tool |
+| F | The given drill qualifies |
+| G | The saw is a tool. Whether it has a ticket stays open |
+
+Draw a membership arrow and a relationship arrow. Then draw the directions of D and E separately. Predict the failures before running the checker. Use the [JDK 17 and ROBOT setup](../../../examples/owl2/README.md#english) and substitute the actual path to the jar.
+
+~~~sh
+java -cp /path/to/robot.jar examples/model-clinic/CheckRepair.java mine.ttl
+~~~
+
+Expect **B, C, E and F** to fail on the starter, with a nonzero exit code. After your repair, run the same command. The overall check and A through G should pass. In Protégé you can also run HermiT on a copy, inspect the inferred hierarchy under `owl:Nothing` and check the drill's inferred types.
+
+```mermaid
+flowchart TD
+    a["Parses and passes DL profile"] --> b{"Does a model exist?"}
+    b -->|No| c["Isolate conflicting facts first"]
+    b -->|Yes| d{"Could a bench exist?"}
+    d -->|No| e["Inspect disjoint parents"]
+    d -->|Yes| f["Test both directions of the definition"]
+    f --> g["Compare drill and saw"]
+```
+
+## Round one · Why does the first bench break a consistent model?
+
+The starter makes MobileBench a subclass of both Tool and Site. Draw an interpretation that satisfies the axioms. Put the drill and saw inside the tool circle, keep the site circle separate and leave the set of benches empty. Every axiom can hold. Consistency requires at least one such interpretation.
+
+Now require a bench b. It must belong to two disjoint circles. No such placement exists. The class is **unsatisfiable**. This also exposes a misleading test. A statement about every member having a location holds vacuously when membership is impossible. The checker requires B before it lets C pass.
+
+<details>
+<summary>First hint and repair</summary>
+
+The location is another object reached by a relationship. Keep the tool superclass and move the site to the filler of an existential restriction.
+
+~~~turtle
+:MobileBench a owl:Class ;
+    rdfs:subClassOf :Tool,
+        [ a owl:Restriction ; owl:onProperty :locatedAt ; owl:someValuesFrom :Site ] .
+~~~
+
+Only E and F should still fail. The required site can remain unnamed. A submission rule requiring a recorded site ID belongs in data validation.
+
+</details>
+
+## Round two · Why did the condition fail to classify the drill?
+
+Call the set of ticketed tools T and the set of tools with a ticket C. The original axiom only gives T ⊆ C. Let T be empty and put the drill in C. This satisfies the inclusion while leaving the drill outside T. One countermodel defeats the proposed inference.
+
+<details>
+<summary>Second hint, reference model and a shortcut to try</summary>
+
+The business definition promises both directions. Change `rdfs:subClassOf` on TicketedTool to `owl:equivalentClass` and keep the entire intersection. Two opposite subclass axioms work too. Compare the [reference solution](../../../examples/model-clinic/solution.ttl) and [checker](../../../examples/model-clinic/CheckRepair.java).
+
+Try adding a TicketedTool assertion just for the drill. F passes while E still fails. Another qualifying tool could still fall outside the class. For the saw, one possible world has an unrecorded ticket and another has none. G checks that neither membership nor its complement follows.
+
+</details>
+
+## Before handing in your work, predict one more failure
+
+Add `:b a owl:NamedIndividual, :MobileBench .` to a fresh starter copy. Add the same line to a copy of your solution. Which loses consistency? Which requires a location without supplying its name?
+
+<details>
+<summary>Check your explanation and decide whether to continue</summary>
+
+In the original, b belongs to disjoint classes and the checker stops before A. The repaired model permits an unnamed site and stays consistent. Hand in the model, failed IDs after each round and two counterexamples. Revisit [Chapter 3](03-thinking-in-models.md) for empty classes or [Lesson 8.2](08b-restrictions.md) for the direction of a restriction. Continue to [Chapter 12](12-capstone.md) to find out how an inference becomes queryable.
+
+</details>
+
+Compare the [OWL 2 inference problems](https://www.w3.org/TR/owl2-direct-semantics/#Inference_Problems) and [a disjointness exercise in another domain](field-guide.md#repair).
+
+---
+
+[← Previous · 11. Choose semantics, profiles, and tools](11-semantics-tools.md) · [Next · 12. Read three kinds of lab results →](12-capstone.md)

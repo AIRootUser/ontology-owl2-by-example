@@ -1,0 +1,20 @@
+@prefix : <https://example.org/loans#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+:LoanShape a sh:NodeShape ;
+    sh:targetClass :Loan ;
+    sh:targetSubjectsOf :tool, :borrower, :out, :back ;
+    sh:class :Loan ;
+    sh:property [
+        sh:path :tool ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class :Tool
+    ], [
+        sh:path :borrower ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class :Member
+    ], [
+        sh:path :out ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ; sh:lessThanOrEquals :back
+    ], [
+        sh:path :back ; sh:maxCount 1 ; sh:datatype xsd:dateTime
+    ] .

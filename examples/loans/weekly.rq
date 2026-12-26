@@ -1,0 +1,17 @@
+PREFIX : <https://example.org/loans#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?tool ?count ?latest ?loan ?who
+WHERE {
+  {
+    SELECT ?tool (COUNT(DISTINCT ?event) AS ?count) (MAX(?time) AS ?latest)
+    WHERE {
+      ?event a :Loan ; :tool ?tool ; :out ?time .
+      FILTER (?time >= "2026-06-01T00:00:00Z"^^xsd:dateTime &&
+              ?time <  "2026-06-08T00:00:00Z"^^xsd:dateTime)
+    }
+    GROUP BY ?tool
+    HAVING (COUNT(DISTINCT ?event) >= 2)
+  }
+  ?loan a :Loan ; :tool ?tool ; :out ?latest ; :borrower ?who .
+}
+ORDER BY ?tool ?loan

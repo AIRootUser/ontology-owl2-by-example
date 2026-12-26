@@ -1,0 +1,23 @@
+@prefix : <https://example.org/workshop#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:T101 :hasBattery :battery9 .
+:battery9 a sosa:FeatureOfInterest .
+:meter a sosa:Sensor .
+:terminalVoltage a sosa:ObservableProperty .
+
+:r1 a sosa:Observation ;
+    sosa:hasFeatureOfInterest :battery9 ;
+    sosa:observedProperty :terminalVoltage ;
+    sosa:madeBySensor :meter ;
+    sosa:hasSimpleResult "18.2"^^xsd:decimal ;
+    :unit :volt ;
+    sosa:resultTime "2026-06-01T09:00:00Z"^^xsd:dateTime .
+:r2 a sosa:Observation ;
+    sosa:hasFeatureOfInterest :battery9 ;
+    sosa:observedProperty :terminalVoltage ;
+    sosa:madeBySensor :meter ;
+    sosa:hasSimpleResult "17900"^^xsd:decimal ;
+    :unit :millivolt ;
+    sosa:resultTime "2026-06-01T10:00:00Z"^^xsd:dateTime .

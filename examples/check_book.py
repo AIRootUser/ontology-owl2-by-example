@@ -53,18 +53,26 @@ def check_edition(lang, other, home):
     rows = [line for line in topic_map.splitlines() if line.startswith("| [§")]
     if not rows or any("owl2-primer/#" not in row or ".md#p-" not in row for row in rows):
         raise ValueError(f"Each topic in {lang} needs both a Primer and a lesson anchor")
+    guide = read(folder / "field-guide.md")
+    sources = re.findall(r'\]\((https://github\.com/[^)]+)\)', guide)
+    if not sources or any(not re.search(r'/blob/[0-9a-f]{40}/', url) for url in sources):
+        raise ValueError(f"Pin the {lang} source readings to specific GitHub revisions")
+    if f"../../{other}/book/field-guide.md" not in guide:
+        raise ValueError(f"Missing language switch in the {lang} source guide")
     return {path.name: (re.findall(r'<a name="([^"]+)"', read(path)),
                         re.findall(r'~~~(?:sparql|turtle|sh)\n(.*?)\n~~~', read(path), re.S))
-            for path in sorted(folder.glob("*.md"))}, re.findall(r'\]\(([^)]+)\)', "\n".join(rows))
+            for path in sorted(folder.glob("*.md"))}, re.findall(r'\]\(([^)]+)\)', "\n".join(rows)), sources
 
 
 if __name__ == "__main__":
     links = check_links()
-    en, en_map = check_edition("en", "zh-CN", "README.md")
-    zh, zh_map = check_edition("zh-CN", "en", "README.zh-CN.md")
+    en, en_map, en_sources = check_edition("en", "zh-CN", "README.md")
+    zh, zh_map, zh_sources = check_edition("zh-CN", "en", "README.zh-CN.md")
     for name in en.keys() | zh.keys():
         if en.get(name) != zh.get(name):
             raise ValueError(f"Compare language editions of {name}: anchors or shared code differ")
     if en_map != zh_map:
         raise ValueError("Primer links or topic anchors differ across languages")
-    print(f"PASS {links} local links, bilingual navigation, examples and topic maps")
+    if en_sources != zh_sources:
+        raise ValueError("Source readings differ across languages")
+    print(f"PASS {links} local links, bilingual navigation, examples, topic maps and {len(en_sources)} source readings")

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>周报实验 · Weekly report lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:#142e34;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(14px,4vw,44px)}
+header,.bar,.stats{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bdc9be;padding-bottom:12px}
+small,.mono,button,td{font:600 14px/1.6 ui-monospace,monospace}
+small{letter-spacing:.11em;color:#236259}
+h1{font-size:clamp(24px,4vw,39px);line-height:1.2;margin:26px 0 10px;letter-spacing:-.03em}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:6px 0 16px}
+button{border:1px solid #295852;background:transparent;color:#184e49;border-radius:20px;padding:5px 15px;cursor:pointer}
+button:hover{background:#e0eee7}
+button:focus-visible,input:focus-visible{outline:3px solid #a64b08;outline-offset:3px}
+.panel{border:1px solid #ccd5cb;background:#fffefa;border-radius:14px;padding:18px}
+.controls,.tables{display:grid;gap:12px;align-items:start;grid-template-columns:1fr 1fr}
+.controls{margin:8px 0 18px}
+label{display:flex;align-items:center;padding:10px;border:1px solid #ccd5cb;border-radius:9px;cursor:pointer;gap:9px;background:white}
+label:has(:checked){background:#d9eee5;border-color:#438471}
+input{height:19px;width:19px;flex-shrink:0;accent-color:#125e51}
+.stats{margin:18px 0;align-items:stretch}
+.metric{flex:1;min-width:138px;color:white;background:#143f41;border-radius:10px;padding:12px 16px}
+.metric strong{font-size:24px;display:block;color:#b6f4dd}
+table{width:100%;text-align:left;border-collapse:collapse}
+td,th{border-bottom:1px solid #e3e7e0;padding:7px 5px}
+th{font-size:13px}
+tr[data-tool="T102"] td:first-child{color:#994a16}
+.muted{color:#707a75;background:#f3f3ee}
+#feedback{border-left:5px solid #c3692e;background:#fff2e6;padding:14px;margin:15px 0}
+#feedback.good{border-color:#21755c;background:#dbefe6}
+.note{font-size:14px;color:#49605b;margin:9px 0 0}
+@media(max-width:690px){.tables,.controls{grid-template-columns:1fr}.panel{padding:12px}.stats{gap:7px}.metric{min-width:116px}.metric:last-child{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><small>OWL 2 BY EXAMPLE　/　13.2</small><button id="lang" type="button">English</button></header>
+<h1 data-copy="title"></h1><p data-copy="task"></p>
+<section class="panel">
+<div class="bar"><h2 data-copy="settings"></h2><button type="button" id="reset" data-copy="reset"></button></div>
+<div class="controls">
+<label><input id="join" type="checkbox" checked><span data-copy="join"></span></label>
+<label><input id="distinct" type="checkbox"><span data-copy="distinct"></span></label>
+<label><input id="inclusive" type="checkbox"><span data-copy="inclusive"></span></label>
+<label><input id="missing" type="checkbox"><span data-copy="missing"></span></label>
+</div>
+<div class="mono" id="formula"></div>
+</section>
+<div class="stats">
+<div class="metric"><span data-copy="rows"></span><strong id="rows"></strong></div>
+<div class="metric"><span data-copy="counts"></span><strong id="counts"></strong></div>
+<div class="metric"><span data-copy="qualified"></span><strong id="qualified"></strong></div>
+</div>
+<div class="tables">
+<section class="panel"><h2 data-copy="raw"></h2>
+<table><thead><tr><th data-copy="loan"></th><th data-copy="tool"></th><th>UTC</th></tr></thead><tbody id="raw"></tbody></table>
+<p class="note" data-copy="rawNote"></p></section>
+<section class="panel"><h2 data-copy="bindings"></h2>
+<table><thead><tr><th data-copy="loan"></th><th data-copy="tool"></th><th data-copy="tag"></th></tr></thead><tbody id="bindings"></tbody></table>
+<p class="note" data-copy="bindingNote"></p></section>
+</div>
+<div id="feedback" aria-live="polite"></div>
+<p class="note" data-copy="scope"></p>
+</main>
+<script type="application/json" id="snapshot">
+{"loans":[["L0","T102","2026-05-31T23:59:59Z"],["L1","T101","2026-06-01T09:00:00Z"],["L2","T101","2026-06-04T14:00:00Z"],["L3","T102","2026-06-02T10:00:00Z"],["L4","T102","2026-06-08T00:00:00Z"]],"tags":{"T101":["battery","drill"],"T102":["manual","saw"]}}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const snapshot = JSON.parse(byId("snapshot").textContent);
+const copy = {
+ title:["两笔借用，怎么变成四行？","How did two loans become four rows?"],
+ task:["找出 6 月 1 日至 7 日借出至少两次的工具。先猜答案，再调条件。正确的统计在删掉标签后也应成立。","Find tools borrowed at least twice from June 1 through 7. Predict the result, then change a setting. It should hold even when tags disappear."],
+ settings:["每次改一个条件","Change one condition at a time"],reset:["重新开始","Reset"],
+ join:["强制匹配工具标签","Require a matching tag"], distinct:["按借用单号去重","Count distinct loan IDs"],
+ inclusive:["也计入下周一零点","Include next Monday at midnight"], missing:["删掉 T101 的所有标签","Remove all tags from T101"],
+ rows:["匹配行数","Matched rows"], counts:["T101 / T102 次数","Counts for T101 / T102"], qualified:["入选工具","Qualifying tools"],
+ raw:["1　借用单与时间范围","1　Loans and time window"],loan:["单号","Loan"],tool:["工具","Tool"],tag:["标签","Tag"],
+ rawNote:["灰色行在所选时间范围外。所有时刻均为 2026 年 UTC。","Shaded rows fall outside the selected window. All times are UTC in 2026."],
+ bindings:["2　分组前的匹配结果","2　Matches before grouping"],
+ bindingNote:["按单号去重只改变计数，分组前的匹配行会保留。破折号表示查询未连接标签。","Distinct counting leaves the matches here intact. A dash means tags were left out of the query."],
+ scope:["本页用课程快照演示这四个条件。完整周报还要找最后一位借用人，见第 13.2 节。","This page models four switches on the course snapshot. Lesson 13.2 adds the latest borrower to the report."],
+ none:["无","None"],lost:["T101 的两张单都在本周，但没有标签可匹配。去重找不回消失的行。试着关闭标签匹配。","Both T101 loans are in scope but have no matching tags. Distinct counting cannot recover lost rows. Try dropping the tag requirement."],
+ edge:["L4 属于下一周。把它算进来，T102 就多了一笔。先恢复排除上界。","L4 belongs to next week. Including it gives T102 an extra loan. Restore the exclusive upper bound first."],
+ fanout:["L1 有两个可配对的标签，所以出现两行。L3 也被重复计数，T102 因此误入选。试试按单号去重。","L1 matches two tags. L3 is counted twice as well, so T102 slips in. Try counting distinct loan IDs."],
+ fragile:["当前结果对了。若某件工具没有标签呢？试试删掉 T101 的标签。","Correct for now. What if a tool is untagged? Remove T101’s tags and test again."],
+ ok:["通过。T101 两次，T102 一次。标签不再决定哪些借用能参与统计。再试着改变周界。","Correct. Two loans for T101 and one for T102. Tags no longer determine which loans count. Try changing the week boundary."]
+};
+let lang = 0;
+const t = key => copy[key][lang];
+function table(id, rows) {
+ const target=byId(id);
+ target.replaceChildren();
+ for (const [loan,tool,value,excluded] of rows) {
+  const tr=target.insertRow();
+  tr.dataset.tool=tool;
+  if (excluded) tr.className="muted";
+  for (const valueToShow of [loan,tool,value]) tr.insertCell().textContent=valueToShow;
+ }
+}
+function render() {
+ document.documentElement.lang=lang ? "en" : "zh-CN";
+ document.querySelectorAll("[data-copy]").forEach(el => el.textContent=t(el.dataset.copy));
+ byId("lang").textContent=lang ? "简体中文" : "English";
+ const [join,distinct,inclusive,missing]=["join","distinct","inclusive","missing"].map(id=>byId(id).checked);
+ const start="2026-06-01T00:00:00Z", end="2026-06-08T00:00:00Z";
+ const raw=[], matches=[];
+ for (const [id,tool,time] of snapshot.loans) {
+  const inside=time>=start && (inclusive ? time<=end : time<end);
+  raw.push([id,tool,time.slice(5,19).replace("T"," "),!inside]);
+  if (!inside) continue;
+  const tags=missing && tool==="T101" ? [] : snapshot.tags[tool];
+  for (const tag of join ? tags : ["—"]) matches.push([id,tool,tag]);
+ }
+ const tools=["T101","T102"];
+ const counts=tools.map(tool=>{
+  const ids=matches.filter(row=>row[1]===tool).map(row=>row[0]);
+  return distinct ? new Set(ids).size : ids.length;
+ });
+ table("raw",raw);
+ table("bindings",matches);
+ byId("formula").textContent=(distinct ? "COUNT(DISTINCT ?loan)" : "COUNT(*)")+" ≥ 2　·　?time "+(inclusive ? "≤" : "<")+" 06-08 00:00";
+ byId("rows").textContent=matches.length;
+ byId("counts").textContent=counts.join(" / ");
+ byId("qualified").textContent=tools.filter((_,i)=>counts[i]>=2).join(", ") || t("none");
+ const reason=join && missing ? "lost" : inclusive ? "edge" : join && !distinct ? "fanout" : join ? "fragile" : "ok";
+ byId("feedback").textContent=t(reason);
+ byId("feedback").className=reason==="ok" ? "good" : "";
+}
+document.querySelectorAll("input").forEach(el=>el.addEventListener("change",render));
+byId("lang").onclick=()=>{lang=1-lang;render()};
+byId("reset").onclick=()=>{document.querySelectorAll("input").forEach(el=>el.checked=el.defaultChecked);render()};
+render();
+</script>
+</body>
+</html>

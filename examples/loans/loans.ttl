@@ -1,0 +1,23 @@
+@prefix : <https://example.org/loans#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:T101 a :Tool ; :model :D18 ; :tag "drill", "battery" .
+:T102 a :Tool ; :tag "saw", "manual" .
+:T103 a :Tool ; :model :D18 .
+:Jo a :Member .
+:Lin a :Member .
+
+:L1 a :Loan ; :tool :T101 ; :borrower :Jo ;
+    :out "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    :back "2026-06-01T11:00:00Z"^^xsd:dateTime .
+:L2 a :Loan ; :tool :T101 ; :borrower :Lin ;
+    :out "2026-06-04T14:00:00Z"^^xsd:dateTime .
+:L3 a :Loan ; :tool :T102 ; :borrower :Jo ;
+    :out "2026-06-02T10:00:00Z"^^xsd:dateTime ;
+    :back "2026-06-02T11:00:00Z"^^xsd:dateTime .
+
+# Just before this week and exactly at the start of next week.
+:L0 a :Loan ; :tool :T102 ; :borrower :Lin ;
+    :out "2026-05-31T23:59:59Z"^^xsd:dateTime .
+:L4 a :Loan ; :tool :T102 ; :borrower :Lin ;
+    :out "2026-06-08T00:00:00Z"^^xsd:dateTime .

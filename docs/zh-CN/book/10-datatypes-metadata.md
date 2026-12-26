@@ -90,4 +90,4 @@ lib:ShortDurationHours a rdfs:Datatype ;
 
 ---
 
-[← 上一节 · 第九章　让属性自己参与推理](09-property-rules.md) · [下一节 · 第十一章　选择语义、语言子集和工具 →](11-semantics-tools.md)
+[← 上一节 · 第九章　让属性自己参与推理](09-property-rules.md) · [下一节 · 10.2　从真实本体借用观测模型 →](10b-observations.md)

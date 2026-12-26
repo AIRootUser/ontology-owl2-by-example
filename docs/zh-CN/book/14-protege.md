@@ -70,4 +70,4 @@ flowchart LR
 
 ---
 
-[← 上一节 · 第十三章　用 SPARQL 查询，用 SHACL 校验](13-query-validation.md) · [下一节 · 第十五章　结课项目 · 为北区建模并验收 →](15-north-site.md)
+[← 上一节 · 13.3　坏数据为什么通过了校验？](13c-contract.md) · [下一节 · 14.2　一次改动会让哪些答案失效？ →](14b-regression.md)

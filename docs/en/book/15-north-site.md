@@ -134,6 +134,8 @@ Use two offerings of one course, with different teachers in spring and fall. A r
 
 [Primer §13](https://www.w3.org/TR/owl2-primer/#Appendix:_The_Complete_Sample_Ontology)
 
+**Stage 3 review.** Put the [two regression notes](14b-regression.md) beside your North Site submission. Pick a failure and identify whether it changes an entailment, a query row or acceptance of the input. Choose another domain from the [source guide](field-guide.md) and repeat.
+
 ---
 
-[← Previous · 14. Inspect inferences and diagnose a conflict](14-protege.md) · [Final review · Test yourself](coverage.md)
+[← Previous · 14.2. Which answers change after an edit?](14b-regression.md) · [Final review · Test yourself](coverage.md)

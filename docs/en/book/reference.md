@@ -22,6 +22,13 @@
 | Import closure | 导入闭包 | The ontology together with its direct and transitive imports |
 | Profile | 语言子集 | A restricted group of OWL 2 constructs such as EL, QL, or RL |
 | Focus node | 焦点节点 | The node a SHACL shape evaluates |
+| Concept scheme | 概念体系 | A set of concepts organized for a vocabulary and available for mapping |
+| Observation | 观测 | An act of measuring or determining a property of a feature |
+| Solution mapping | 解映射 | One binding of query variables to RDF terms. Different bindings can project to equal rows |
+| Target | 校验目标 | Selects nodes to be checked against a shape |
+| Regression test | 回归测试 | Checks previously expected behavior after a change |
+
+[Seven guided source readings with local exercises](field-guide.md)
 
 <a name="p-12"></a>
 

@@ -51,4 +51,4 @@ First, 0 rows. The recorded graph lacks the inverse links and required types. Af
 
 ---
 
-[← Previous · 11. Choose semantics, profiles, and tools](11-semantics-tools.md) · [Next · 13. Query with SPARQL and validate with SHACL →](13-query-validation.md)
+[← Previous · Stage 2 assessment · Repair an ontology](11b-repair.md) · [Next · 13. Query with SPARQL and validate with SHACL →](13-query-validation.md)

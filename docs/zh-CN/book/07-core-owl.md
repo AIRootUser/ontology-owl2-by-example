@@ -102,4 +102,4 @@ lib:drill lib:normallyKeptAt lib:eastSite .
 
 ---
 
-[← 上一节 · 第六章　把意思写成 RDF，再读懂 OWL](06-rdf-to-owl.md) · [下一节 · 第八章 · 8.1　组合条件，哪些工具符合要求？ →](08-class-expressions.md)
+[← 上一节 · 6.2　同叫“电钻”，为什么不能合并？](06b-catalogs.md) · [下一节 · 第八章 · 8.1　组合条件，哪些工具符合要求？ →](08-class-expressions.md)

@@ -51,4 +51,4 @@ python examples/tool-library/run.py --check
 
 ---
 
-[← 上一节 · 第十一章　选择语义、语言子集和工具](11-semantics-tools.md) · [下一节 · 第十三章　用 SPARQL 查询，用 SHACL 校验 →](13-query-validation.md)
+[← 上一节 · 第二阶段过关　修好一份能打开的错误本体](11b-repair.md) · [下一节 · 第十三章　用 SPARQL 查询，用 SHACL 校验 →](13-query-validation.md)

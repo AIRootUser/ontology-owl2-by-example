@@ -86,4 +86,4 @@ Check the query dataset for inferred facts, the vocabulary's full IRIs, and the 
 
 ---
 
-[← Previous · 10. Datatypes, annotations, and ontology versions](10-datatypes-metadata.md) · [Next · 12. Read three kinds of lab results →](12-capstone.md)
+[← Previous · 10.2. Reuse a model for observations](10b-observations.md) · [Next · Stage 2 assessment · Repair an ontology →](11b-repair.md)

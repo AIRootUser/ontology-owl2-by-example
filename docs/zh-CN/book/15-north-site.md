@@ -134,6 +134,8 @@ lib:loanNorth a owl:NamedIndividual ;
 
 [Primer §13](https://www.w3.org/TR/owl2-primer/#Appendix:_The_Complete_Sample_Ontology)
 
+**第三阶段过关**　把[周报的两次故障记录](14b-regression.md)和北区的交付放在一起。任选一处错误，说清它改变的是逻辑结论、查询行还是提交资格。再从[开源项目精读](field-guide.md)中选择一个新领域重做一次。
+
 ---
 
-[← 上一节 · 第十四章　观察推理结果，定位矛盾](14-protege.md) · [结课复习 · 逐项自测](coverage.md)
+[← 上一节 · 14.2　一次改动会让哪些答案失效？](14b-regression.md) · [结课复习 · 逐项自测](coverage.md)

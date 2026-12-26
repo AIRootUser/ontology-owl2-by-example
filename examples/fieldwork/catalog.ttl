@@ -1,0 +1,27 @@
+@prefix : <https://example.org/workshop#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+:catalog a skos:ConceptScheme .
+:repair a skos:ConceptScheme .
+:shop a skos:ConceptScheme .
+
+:drills a skos:Concept ; skos:inScheme :catalog ;
+    skos:prefLabel "电钻"@zh, "Electric drills"@en ;
+    skos:altLabel "手电钻"@zh ;
+    skos:broader :powerTools ;
+    skos:closeMatch :driversAndDrills .
+:powerTools a skos:Concept ; skos:inScheme :catalog ;
+    skos:prefLabel "电动工具"@zh, "Power tools"@en ;
+    skos:broader :equipment .
+:equipment a skos:Concept ; skos:inScheme :catalog ;
+    skos:prefLabel "设备"@zh, "Equipment"@en .
+:driversAndDrills a skos:Concept ; skos:inScheme :repair ;
+    skos:prefLabel "钻拧工具"@zh, "Drills and drivers"@en ;
+    skos:closeMatch :drivers .
+:drivers a skos:Concept ; skos:inScheme :shop ;
+    skos:prefLabel "电动螺丝刀"@zh, "Power screwdrivers"@en .
+
+:Drill a owl:Class .
+:T101 a :Drill ; :category :drills ; :model :D18 .
+:T103 a :Drill ; :category :drills ; :model :D18 ; owl:differentFrom :T101 .

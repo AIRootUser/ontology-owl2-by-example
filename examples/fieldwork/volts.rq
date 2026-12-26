@@ -1,0 +1,14 @@
+PREFIX : <https://example.org/workshop#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+SELECT ?reading ?time ?volts WHERE {
+  :T101 :hasBattery ?battery .
+  ?reading a sosa:Observation ;
+           sosa:hasFeatureOfInterest ?battery ;
+           sosa:observedProperty :terminalVoltage ;
+           sosa:hasSimpleResult ?value ;
+           :unit ?unit ;
+           sosa:resultTime ?time .
+  VALUES (?unit ?factor) { (:volt 1.0) (:millivolt 0.001) }
+  BIND (?value * ?factor AS ?volts)
+}
+ORDER BY ?time ?reading

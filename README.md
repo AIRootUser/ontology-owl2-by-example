@@ -4,15 +4,19 @@
 
 Why do “the drill is a tool” and “the drill is kept at East Site” need different relations? What can you conclude from a missing storage record? When should two asset identifiers refer to one item? Work through these questions in a community tool library, then learn to express and test your answers in RDF and OWL 2.
 
-## Choose a starting point
+## Three stages, three things to build
 
-| Your goal | First step | Evidence of progress |
+| Start here | Build | Check your understanding |
 | --- | --- | --- |
-| Learn from scratch | [Draw two drills on paper](docs/en/book/01-why-ontology.md). No installation for the first five chapters | [Switch to library books](docs/en/book/05-design-method.md#task-05-b) and distinguish an edition, a copy and a loan |
-| Build on RDF | Try the [Stage 1 review](docs/en/book/05-design-method.md#stage-1-review) and predict [what an edge implies](docs/en/book/07-core-owl.md#p-4-6) | Start at Chapter 7. Find a change that breaks each proof |
-| Diagnose a problem | [Missing facts](docs/en/book/03-thinking-in-models.md#p-3) · [Merged identities](docs/en/book/09-property-rules.md#p-6-3) · [Empty queries](docs/en/book/11-semantics-tools.md#p-11) | Locate an axiom in the [topic map](docs/en/book/coverage.md), change a premise and predict the outcome |
+| **1 · New to ontologies**　[Start with two drills](docs/en/book/01-why-ontology.md) | Sketch items, models and individual loans on paper | [Switch to library books](docs/en/book/05-design-method.md#stage-1-review) and explain why missing records leave availability open |
+| **2 · Comfortable reading a graph**　[From RDF to OWL 2](docs/en/book/06-rdf-to-owl.md) | Map catalog concepts, reuse an observation model and repair a broken ontology | [Model repair](docs/en/book/11b-repair.md) asks you to explain four failures and preserve seven requirements |
+| **3 · Ready to test inferences**　[Start with a dataset](docs/en/book/12-capstone.md) | [Submit a weekly report and shapes](docs/en/book/14b-regression.md) that catch overcounts and missing targets | [Add North Site](docs/en/book/15-north-site.md) and deliver the model, query results, validation and counterexamples |
 
-**Study tip**　Make a prediction before opening a hint or answer. Revise one sketch through Chapter 5, check your first inference in Chapter 7 and test an independent extension at the end.
+**Try it offline**　[Weekly report lab](examples/loans/report.html) · [Only vs. some](examples/owl2/restrictions.html). Choose **Download raw file** on GitHub and open the HTML file in your browser.
+
+**Learn from open source**　[Seven guided source readings](docs/en/book/field-guide.md) take you from a W3C observation record to a ROBOT build check. Test one claim locally at each stop.
+
+**Look up a problem**　[Missing facts](docs/en/book/03-thinking-in-models.md#p-3) · [Merged identities](docs/en/book/09-property-rules.md#p-6-3) · [Two loans counted as four](docs/en/book/13b-weekly.md) · [Primer topic map](docs/en/book/coverage.md)
 
 ## Stage 1 · Concepts and modeling decisions
 
@@ -28,23 +32,29 @@ Why do “the drill is a tool” and “the drill is kept at East Site” need d
 
 | Chapter | What you will learn to do |
 | --- | --- |
-| [6. Write the meaning as RDF](docs/en/book/06-rdf-to-owl.md) | Read triples, IRIs, literals, blank nodes, and alternative OWL syntaxes |
+| [6.1. Write the meaning as RDF](docs/en/book/06-rdf-to-owl.md) | Read triples, IRIs, literals, blank nodes, and alternative OWL syntaxes |
+| [6.2. When two catalogs say “drill”](docs/en/book/06b-catalogs.md) | Separate a term, a class and an item, then map concepts with SKOS |
 | [7. Write your first OWL axioms](docs/en/book/07-core-owl.md) | Use hierarchies, disjointness, domain and range, and identity assertions |
 | [8.1. Combine classes to select tools](docs/en/book/08-class-expressions.md) | Distinguish a proved negative from missing evidence |
 | [8.2. Only branch sites or at least one branch site?](docs/en/book/08b-restrictions.md) | Compare 16 HermiT outcomes by changing four conditions |
 | [8.3. Does one record mean exactly one item?](docs/en/book/08c-cardinality.md) | Establish lower and upper bounds separately |
 | [8.4. How many distinct states are on the list?](docs/en/book/08d-enumeration.md) | Test a new name against an enumeration |
 | [9. Design property chains and identity rules](docs/en/book/09-property-rules.md) | Use property characteristics, chains, and composite keys |
-| [10. Datatypes, annotations, and ontology versions](docs/en/book/10-datatypes-metadata.md) | Define data ranges, document axioms, and manage imports and versions |
+| [10.1. Datatypes, annotations, and ontology versions](docs/en/book/10-datatypes-metadata.md) | Define data ranges, document axioms, and manage imports and versions |
+| [10.2. Reuse a model for observations](docs/en/book/10b-observations.md) | Read SOSA and compare two readings without losing the battery, unit or time |
 | [11. Choose semantics, profiles, and tools](docs/en/book/11-semantics-tools.md) | Compare DL and Full and decide when EL, QL, or RL fits |
 
 ## Stage 3 · Build and test
 
 | Chapter | What you will learn to do |
 | --- | --- |
+| [Stage 2 assessment · Repair an ontology](docs/en/book/11b-repair.md) | Distinguish consistency, satisfiability and both directions of a definition with HermiT |
 | [12. Read the lab output](docs/en/book/12-capstone.md) | Establish the baseline before editing |
-| [13. Query with SPARQL and validate with SHACL](docs/en/book/13-query-validation.md) | Compare results before and after inference and diagnose missing or mistyped asset codes |
-| [14. Inspect reasoning in Protégé or the CLI](docs/en/book/14-protege.md) | Choose one route and identify a conflicting set of premises |
+| [13.1. Query with SPARQL and validate with SHACL](docs/en/book/13-query-validation.md) | Compare results before and after inference and diagnose missing or mistyped asset codes |
+| [13.2. Why did two loans turn into four?](docs/en/book/13b-weekly.md) | Count events and recover the latest borrowers, including ties |
+| [13.3. How did a broken record pass validation?](docs/en/book/13c-contract.md) | Find missing targets and trace reports to a focus node, path and constraint |
+| [14.1. Inspect reasoning in Protégé or the CLI](docs/en/book/14-protege.md) | Choose one route and identify a conflicting set of premises |
+| [14.2. Which answers change after an edit?](docs/en/book/14b-regression.md) | Submit a query and shapes, then catch two regressions with controlled edits |
 | [15. Capstone · Model and verify North Site](docs/en/book/15-north-site.md) | Deliver assertions, two query results, validation and counterexamples |
 
 ## Labs and appendices
@@ -70,6 +80,17 @@ python examples/tool-library/run.py --check
 ~~~
 
 Use `python3` to create the environment if that is your Python 3.12 command. Expect **0 → 2** SPARQL rows after inference, a passing SHACL check for the base data, and a missing asset code violation for the added sander record. The final line should be `All lab checks passed.` See the [query and validation walkthrough](docs/en/book/13-query-validation.md) and the [Protégé walkthrough](docs/en/book/14-protege.md) for more practice.
+
+### Keep practicing
+
+Use the same Python environment for the catalog, battery readings and weekly report. The last command prints the observed results for each scenario.
+
+~~~sh
+python examples/fieldwork/check.py
+python examples/loans/check.py
+~~~
+
+Start the [Stage 2 repair](docs/en/book/11b-repair.md) on paper. Machine verification uses JDK 17 and ROBOT. The [Stage 3 assignment](docs/en/book/14b-regression.md) accepts your own query and shapes without changing the reference files.
 
 ## Sources and licensing
 

@@ -70,4 +70,4 @@ Functionality identifies the two locations, while the sample declares them diffe
 
 ---
 
-[← Previous · 13. Query with SPARQL and validate with SHACL](13-query-validation.md) · [Next · 15. Capstone · Model and verify North Site →](15-north-site.md)
+[← Previous · 13.3. How did a broken record pass validation?](13c-contract.md) · [Next · 14.2. Which answers change after an edit? →](14b-regression.md)

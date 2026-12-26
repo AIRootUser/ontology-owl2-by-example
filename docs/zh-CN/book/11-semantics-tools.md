@@ -86,4 +86,4 @@ flowchart LR
 
 ---
 
-[← 上一节 · 第十章　数据类型、注释和本体版本](10-datatypes-metadata.md) · [下一节 · 第十二章　先跑一遍，认识三种实验结果 →](12-capstone.md)
+[← 上一节 · 10.2　从真实本体借用观测模型](10b-observations.md) · [下一节 · 第二阶段过关　修好一份能打开的错误本体 →](11b-repair.md)

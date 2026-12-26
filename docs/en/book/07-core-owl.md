@@ -104,4 +104,4 @@ The isolated snippet has no other evidence. In the full file the normal site imp
 
 ---
 
-[← Previous · 6. Write the meaning as RDF](06-rdf-to-owl.md) · [Next · 8.1. Combine classes to select tools →](08-class-expressions.md)
+[← Previous · 6.2. When two catalogs say “drill”](06b-catalogs.md) · [Next · 8.1. Combine classes to select tools →](08-class-expressions.md)
