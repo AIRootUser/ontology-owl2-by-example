@@ -1,0 +1,4 @@
+wms_code,sku,approved_spec,unit,pieces_per_unit
+M-A,FILTER-A,F7,EA,1
+M-B,FILTER-B,F7,BOX,2
+M-C,FILTER-C,F9,EA,1

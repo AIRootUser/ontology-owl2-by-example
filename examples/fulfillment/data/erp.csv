@@ -1,0 +1,5 @@
+order,line,customer,warehouse,spec,units
+SO-1042,10,C17,EAST,F7,8
+SO-1043,10,C42,EAST,F7,8
+SO-1044,10,C17,EAST,F7,3
+SO-1042,20,C17,WEST,F7,5

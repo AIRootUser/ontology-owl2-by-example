@@ -1,0 +1,6 @@
+warehouse,lot,wms_code,status,on_hand,reserved,version
+EAST,B11,M-A,INSPECTED,7,3,31
+EAST,B12,M-B,CERTIFIED,2,1,18
+EAST,B13,M-A,HOLD,9,0,25
+EAST,B14,M-C,INSPECTED,6,0,11
+WEST,B11,M-A,INSPECTED,30,0,33

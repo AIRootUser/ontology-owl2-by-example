@@ -1,0 +1,6 @@
+{
+  "batch": "F-0601-0955",
+  "as_of": "2026-06-01T09:55:00Z",
+  "complete": true,
+  "rows": {"erp": 4, "crm": 2, "catalog": 3, "wms": 5}
+}
