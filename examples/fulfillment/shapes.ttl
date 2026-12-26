@@ -1,0 +1,35 @@
+@prefix f: <https://example.org/fulfillment#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+f:Trace a sh:PropertyShape ;
+    sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI .
+f:Location a sh:PropertyShape ;
+    sh:path f:atWarehouse ; sh:minCount 1 ; sh:maxCount 1 ; sh:class f:Warehouse .
+
+f:LineContract a sh:NodeShape ;
+    sh:targetClass f:OrderLine ; sh:targetSubjectsOf f:requested ;
+    sh:class f:OrderLine ; sh:property f:Trace, f:Location,
+    [ sh:path f:requested ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ],
+    [ sh:path f:requiresSpec ; sh:minCount 1 ; sh:maxCount 1 ; sh:class f:Specification ],
+    [ sh:path f:forCustomer ; sh:minCount 1 ; sh:maxCount 1 ; sh:class f:Customer ] .
+
+f:CustomerContract a sh:NodeShape ;
+    sh:targetClass f:Customer ; sh:property f:Trace,
+    [ sh:path f:partialAllowed ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] .
+
+f:ProductContract a sh:NodeShape ;
+    sh:targetClass f:SKU ; sh:property f:Trace,
+    [ sh:path f:approvedFor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class f:Specification ],
+    [ sh:path f:packSize ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] .
+
+f:LotContract a sh:NodeShape ;
+    sh:targetClass f:StockLot ; sh:targetSubjectsOf f:onHand, f:reserved ;
+    sh:class f:StockLot ; sh:property f:Trace, f:Location,
+    [ sh:path f:hasSKU ; sh:minCount 1 ; sh:maxCount 1 ; sh:class f:SKU ],
+    [ sh:path f:onHand ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ],
+    [ sh:path f:reserved ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+      sh:minInclusive 0 ; sh:lessThanOrEquals f:onHand ],
+    [ sh:path f:revision ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:xone ( [ sh:class f:Inspected ] [ sh:class f:Certified ] [ sh:class f:Quarantined ] ) .

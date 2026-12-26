@@ -1,0 +1,32 @@
+@prefix f: <https://example.org/fulfillment#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/fulfillment> a owl:Ontology ;
+    owl:versionIRI <https://example.org/fulfillment/1.0> .
+
+f:OrderLine a owl:Class .
+f:Customer a owl:Class .
+f:SKU a owl:Class .
+f:Specification a owl:Class .
+f:Warehouse a owl:Class .
+f:StockLot a owl:Class ; owl:disjointWith f:OrderLine .
+f:Released a owl:Class ; rdfs:subClassOf f:StockLot ;
+    owl:disjointWith f:Quarantined .
+f:Inspected a owl:Class ; rdfs:subClassOf f:Released .
+f:Certified a owl:Class ; rdfs:subClassOf f:Released .
+f:Quarantined a owl:Class ; rdfs:subClassOf f:StockLot .
+
+f:forCustomer a owl:ObjectProperty .
+f:atWarehouse a owl:ObjectProperty .
+f:requiresSpec a owl:ObjectProperty .
+f:hasSKU a owl:ObjectProperty .
+f:approvedFor a owl:ObjectProperty .
+f:matchesSpec a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( f:hasSKU f:approvedFor ) .
+f:requested a owl:DatatypeProperty .
+f:partialAllowed a owl:DatatypeProperty .
+f:onHand a owl:DatatypeProperty .
+f:reserved a owl:DatatypeProperty .
+f:revision a owl:DatatypeProperty .
+f:packSize a owl:DatatypeProperty .

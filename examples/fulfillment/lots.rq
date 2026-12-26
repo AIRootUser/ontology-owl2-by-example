@@ -1,0 +1,14 @@
+PREFIX f: <https://example.org/fulfillment#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?lot ?sku ?pack ?onHand ?reserved ?revision ?stockSource ?productSource
+       (BOUND(?releaseProof) AS ?released) (BOUND(?specProof) AS ?matched)
+WHERE {
+  ?line f:atWarehouse ?warehouse ; f:requiresSpec ?spec .
+  ?lot a f:StockLot ; f:atWarehouse ?warehouse ; f:hasSKU ?sku ;
+       f:onHand ?onHand ; f:reserved ?reserved ; f:revision ?revision ;
+       prov:wasDerivedFrom ?stockSource .
+  ?sku f:packSize ?pack ; prov:wasDerivedFrom ?productSource .
+  OPTIONAL { ?lot a f:Released . BIND(true AS ?releaseProof) }
+  OPTIONAL { ?lot f:matchesSpec ?spec . BIND(true AS ?specProof) }
+}
+ORDER BY ?lot
