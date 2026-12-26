@@ -32,6 +32,22 @@ def check_links():
     return count
 
 
+def shared_examples(path, lang):
+    text = read(path)
+    # Localize the display only. Compare the rest of every command byte for byte.
+    flag = " --lang " + ("zh" if lang == "zh-CN" else "en")
+
+    def canonical(match):
+        command = match.group()
+        if not command.endswith(flag) or command.count(" --lang ") != 1:
+            raise ValueError(f"Expected {flag.strip()} at the end of {command} in {path}")
+        return command.removesuffix(flag)
+
+    text = re.sub(r"^python examples/fulfillment/run\.py .+$", canonical, text, flags=re.M)
+    return (re.findall(r'<a name="([^"]+)"', text),
+            re.findall(r'~~~(?:sparql|turtle|sh|sql|json|text|python)\n(.*?)\n~~~', text, re.S))
+
+
 def check_edition(lang, other, home):
     folder = ROOT / "docs" / lang / "book"
     lessons = sorted(folder.glob("[0-9]*.md"))
@@ -67,9 +83,8 @@ def check_edition(lang, other, home):
         raise ValueError(f"Pin the {lang} source readings to specific GitHub revisions")
     if f"../../{other}/book/field-guide.md" not in guide:
         raise ValueError(f"Missing language switch in the {lang} source guide")
-    return {path.name: (re.findall(r'<a name="([^"]+)"', read(path)),
-                        re.findall(r'~~~(?:sparql|turtle|sh|sql|json|text)\n(.*?)\n~~~', read(path), re.S))
-            for path in sorted(folder.glob("*.md"))}, re.findall(r'\]\(([^)]+)\)', "\n".join(rows)), sources
+    examples = {path.name: shared_examples(path, lang) for path in sorted(folder.glob("*.md"))}
+    return examples, re.findall(r'\]\(([^)]+)\)', "\n".join(rows)), sources
 
 
 if __name__ == "__main__":
