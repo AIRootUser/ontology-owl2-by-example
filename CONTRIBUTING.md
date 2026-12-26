@@ -23,3 +23,7 @@ python examples/fieldwork/check.py
 python examples/loans/check.py
 java -cp /path/to/robot.jar examples/model-clinic/CheckRepair.java examples/model-clinic/solution.ttl
 ~~~
+
+第四阶段用 `python examples/fulfillment/test_lab.py` 验证数据映射、推理、授权、库存事务和供应商练习。若修改 Agent 提示或模型，按[运行手册](examples/fulfillment/README.md#简体中文)另跑本地模型评测并注明模型标签和未通过的问题。只提交合成样例。
+
+For Stage 4 run `python examples/fulfillment/test_lab.py` for mappings, inference, authorization, reservations and onboarding. When changing prompts or models, run the separate [local model evaluation](examples/fulfillment/README.md#english) and report the model tag and missed cases. Commit synthetic fixtures only.

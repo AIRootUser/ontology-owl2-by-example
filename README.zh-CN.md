@@ -4,13 +4,14 @@
 
 为什么“电钻是工具”和“电钻存放在东区”要用不同的关系？为什么图里没写存放点，推理机也不报错？为什么两个不同的资产名有时会被推出是同一件实物？这本教材从这些问题出发，用社区工具借用库讲清本体的想法，再教你用 RDF 和 OWL 2 把它写出来并验收。
 
-## 三个阶段，各交一份作品
+## 四个阶段，各交一份作品
 
 | 你从哪里开始 | 要做成什么 | 怎样过关 |
 | --- | --- | --- |
 | **一 · 零基础**　[从两把电钻开始](docs/zh-CN/book/01-why-ontology.md) | 用纸笔画出物品、型号和每一次借用 | [把电钻换成图书](docs/zh-CN/book/05-design-method.md#第一阶段过关题)，说明缺记录时为什么不能断定能借 |
 | **二 · 能读懂图**　[从 RDF 到 OWL 2](docs/zh-CN/book/06-rdf-to-owl.md) | 给目录对齐词义，复用观测模型，再修复一份错误本体 | [模型修复题](docs/zh-CN/book/11b-repair.md)，解释四项失败，保住七条业务约定 |
 | **三 · 能解释推理**　[从一份数据开始](docs/zh-CN/book/12-capstone.md) | [独立交付周报和校验规则](docs/zh-CN/book/14b-regression.md)，追查误计数与漏检 | [接入北区](docs/zh-CN/book/15-north-site.md)，交付模型、查询、校验结果和反例 |
+| **四 · 企业项目**　[从一张备件订单开始](docs/zh-CN/book/16-business.md) | 用 ERP、CRM、商品目录和 WMS 建图，让 [AI Agent](docs/zh-CN/book/20-agent.md) 提出可核查的备货方案 | [接入新供应商](docs/zh-CN/book/22-acceptance.md)，验证放行、预留冲突和回滚 |
 
 **免安装实验**　[离线周报实验](examples/loans/report.html) · [只在分站和至少一个分站](examples/owl2/restrictions.html)。在 GitHub 文件页点 **Download raw file**，用浏览器打开下载的 HTML 文件即可。
 
@@ -43,12 +44,12 @@
 | [10.1　数据类型、注释和本体版本](docs/zh-CN/book/10-datatypes-metadata.md) | 写数据范围，记录模型决策，管理声明、导入和依赖版本 |
 | [10.2　从真实本体借用观测模型](docs/zh-CN/book/10b-observations.md) | 读懂 SOSA，用两次电池测量验证对象、单位和时间 |
 | [11. 选择语义、语言子集和工具](docs/zh-CN/book/11-semantics-tools.md) | 区分 DL 与 Full，知道何时选择 EL、QL 或 RL |
+| [第二阶段过关　修好一份能打开的错误本体](docs/zh-CN/book/11b-repair.md) | 用 HermiT 分开检查一致性、可满足性和两个方向的蕴涵 |
 
 ## 第三阶段 · 从模型到验收
 
 | 章节 | 读完能做到 |
 | --- | --- |
-| [第二阶段过关　修好一份能打开的错误本体](docs/zh-CN/book/11b-repair.md) | 用 HermiT 分开检查一致性、可满足性和两个方向的蕴涵 |
 | [12. 读懂实验输出](docs/zh-CN/book/12-capstone.md) | 先在原始数据上跑通推理、查询与校验 |
 | [13.1　用 SPARQL 查询，用 SHACL 校验](docs/zh-CN/book/13-query-validation.md) | 对照推理前后的结果，找出缺少编号或编号类型有误的记录 |
 | [13.2　为什么两笔借用算出了四次？](docs/zh-CN/book/13b-weekly.md) | 按事件计数，保留最后一笔借用和并列结果 |
@@ -56,6 +57,20 @@
 | [14.1　用 Protégé 或命令行检查推理](docs/zh-CN/book/14-protege.md) | 选择一条操作路线，定位一组冲突的前提 |
 | [14.2　一次改动会让哪些答案失效？](docs/zh-CN/book/14b-regression.md) | 独立写查询和形状，用两次故障实验检验验收条件 |
 | [15. 结课项目 · 为北区建模并验收](docs/zh-CN/book/15-north-site.md) | 交付独立模型、两次查询结果、校验与反例 |
+
+## 第四阶段 · 企业本体、业务数据与 AI Agent
+
+客户要 8 件滤芯。东仓有 21 件空闲，为什么只能建议先备 6 件？用同一张订单串起从建模到审批的全过程。[运行手册](examples/fulfillment/README.md#简体中文)提供离线和本地大模型两条路线，数据来自合成快照。
+
+| 章节 | 读完能做到 |
+| --- | --- |
+| [16. 一张订单，四种口径](docs/zh-CN/book/16-business.md) | 把“能发几件”拆成有负责人、时间点和验收条件的业务问题 |
+| [17. 企业本体的边界、身份和公理](docs/zh-CN/book/17-design.md) | 区分实物、SKU、规格、批次余额和合同，画出证据路径 |
+| [18. 从四份业务导出到可追溯的图](docs/zh-CN/book/18-integration.md) | 对齐复合键、单位与快照，追查一条事实来自哪一行 |
+| [19. 为什么有 21 件却只能先发 6 件](docs/zh-CN/book/19-decision.md) | 用 SHACL、OWL 和 SPARQL 逐批查证，用合同规则算出建议 |
+| [20. 让 AI Agent 调用有边界的业务工具](docs/zh-CN/book/20-agent.md) | 用中英文问题驱动本地模型，检查每一次工具调用 |
+| [21. 从待审批草案到库存预留](docs/zh-CN/book/21-approval.md) | 重现竞争、事务回滚和重复请求，分清谁能写入 |
+| [22. 第四阶段项目 · 接入一个新供应商](docs/zh-CN/book/22-acceptance.md) | 自行扩展映射并验收业务答案、权限、证据和回退 |
 
 ## 实验与附录
 
@@ -83,11 +98,13 @@ python examples/tool-library/run.py --check
 
 ### 继续练习
 
-沿用同一个 Python 环境，先运行目录和电池练习，再跑周报与校验。后者会显示每个场景的实际结果。
+沿用同一个 Python 环境，依次跑目录与电池、周报与校验，再看备件订单在审批时遇到库存变化会怎样。
 
 ~~~sh
 python examples/fieldwork/check.py
 python examples/loans/check.py
+python examples/fulfillment/run.py --draft --simulate race
+python examples/fulfillment/test_lab.py
 ~~~
 
 [第二阶段修复题](docs/zh-CN/book/11b-repair.md)可先用纸笔作答。用机器核对时另需 JDK 17 和 ROBOT。[第三阶段作业](docs/zh-CN/book/14b-regression.md)可以传入自己的查询和形状，无需修改参考答案。
