@@ -61,6 +61,28 @@ HAVING (COUNT(DISTINCT ?event) >= 2)
 python examples/loans/check.py
 ~~~
 
+## 在自己的五张单上拆开跑
+
+先从[第 6 章副本](06-rdf-to-owl.md#desk)打开 `study/loans.ttl`。这里 `:T101` 才是工具，`:L1` 是单号。`:out` 是带时区的借出时刻。上一节的 `"Mon"` 只适合显示，不能用来跨周排序。`^^xsd:dateTime` 给出数据类型，末尾的 Z 表示 UTC。
+
+~~~sh
+python examples/practice.py query study/loans.ttl examples/loans/fanout.rq
+python examples/practice.py query study/loans.ttl study/weekly.rq
+~~~
+
+第一条返回 T101 的 4、2 与 T102 的 2、1，第二条只返回 T101 的 L2。要看中间结果，复制 `study/weekly.rq` 最上面的两个 PREFIX，再把本节内层 `SELECT` 到 `HAVING` 的片段接在后面，存为 `study/groups.rq`。先删掉 HAVING 整行，执行下方命令。再恢复那行重跑。组数应从 2 变成 1，留下的三列还没有借用人。
+
+~~~sh
+python examples/practice.py query study/loans.ttl study/groups.rq
+~~~
+
+想复现下文的并列题，先写预期，再把这两张单追加到 `study/loans.ttl`，重跑上面的第二条。观察哪一列在两行之间保持相同，哪一列区分了事件。做完删除这两行。`examples/loans/check.py` 另读原始快照，因此它不会显示你刚追加的单。
+
+~~~turtle
+:L5 a :Loan ; :tool :T103 ; :borrower :Jo ; :out "2026-06-04T14:00:00Z"^^xsd:dateTime .
+:L6 a :Loan ; :tool :T101 ; :borrower :Jo ; :out "2026-06-04T14:00:00Z"^^xsd:dateTime .
+~~~
+
 ## 轮到你审查报表
 
 在 L2 相同时刻加一张 T103 的借用单，再给 T101 加一张与 L2 同时的借用单。T103 与 T101 同型号。只做这两项改动，最终输出几行，每行几次？如果只给整个查询加 `LIMIT 1` 会丢掉什么？
@@ -71,6 +93,42 @@ python examples/loans/check.py
 T103 只有一次，不达标。T101 有三次，其中两笔并列最新，所以输出两行，每行次数都是 3。合计时不能把这两行相加成 6。`LIMIT 1` 会截掉并列事件，换个有多件达标的快照，还会把别的工具整组截掉。若业务坚持只留一个人，需要业务方认可的决胜规则。
 
 检查器还单独加入一张周一零点的单，所以它的并列场景里 T101 是四次。分清手算题和程序分别改了哪些前提。
+
+</details>
+
+<a name="tickets"></a>
+
+## 合上借用周报，独立验收维修单
+
+用[第 6 章的 `study/tickets.ttl`](06-rdf-to-owl.md#desk)。回看[纸上预测](05-design-method.md)，先自己在 `study/tickets.rq` 里回答“本周哪些实物至少开了两张单，最近的是哪张”。这里的每张单都有一件实物和一个开单时刻。与借用报表相比，哪些变量可以直接保留，哪些谓词必须换？
+
+<details>
+<summary>对照一种可运行的写法，再验证重传和改派</summary>
+
+~~~sparql
+PREFIX : <https://example.org/repairs#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?item ?count ?ticket WHERE {
+  {
+    SELECT ?item (COUNT(DISTINCT ?id) AS ?count) (MAX(?time) AS ?latest)
+    WHERE {
+      ?id :concerns ?item ; :opened ?time .
+      FILTER (?time >= "2026-06-01T00:00:00Z"^^xsd:dateTime &&
+              ?time <  "2026-06-08T00:00:00Z"^^xsd:dateTime)
+    }
+    GROUP BY ?item
+    HAVING (COUNT(DISTINCT ?id) >= 2)
+  }
+  ?ticket :concerns ?item ; :opened ?latest .
+}
+ORDER BY ?item ?ticket
+~~~
+
+~~~sh
+python examples/practice.py query study/tickets.ttl study/tickets.rq
+~~~
+
+先得到 S1、2、W2。把 W1 那行原样再贴一遍重跑，结果不变。再只把 W2 的 `:S1` 改为 `:S2`，应变为 S2、2、W2。若出现 M8 或 3，检查分组键。若改派后仍指向 S1，把内层的分组对象和外层的匹配对象并排核对。恢复原文件。
 
 </details>
 

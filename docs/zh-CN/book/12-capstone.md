@@ -43,6 +43,24 @@ python examples/tool-library/run.py --check
 
 </details>
 
+## 从一行答案倒查四个文件
+
+回到仓库根目录，运行下面两行。第一行可以重复执行，已有的修改会保留。若以前改过 `study/west`，先将它改名备份。第二行与原版相同才开始下一章。
+
+~~~sh
+python examples/practice.py init
+python study/west/run.py --check
+~~~
+
+| 要追问的事 | 打开 `study/west/` 下哪个文件 | 拿电钻 T-101 核对 |
+| --- | --- | --- |
+| 谁说电钻放在东区 | `data.ttl` | 找得到 keptAt，找不到 stores |
+| 反向边和类型从哪来 | `ontology.ttl` | 查 inverseOf 和 StoredTool 的 equivalentClass |
+| 哪几个条件决定能否显示 | `find-tools.rq` | 要 stores、类型、编号三处共用同一件实物 |
+| 缺编号由谁指出 | `shapes.ttl` | 从 targetClass 走到 assetCode 的 minCount |
+
+最后看 `run.py`。它先读前两份图，执行相同的查询两次，中间在内存里扩展。随后重新读原始图校验，再另读一份加入 `data-invalid.ttl`。所以脚本结束后去磁盘搜索推理结果，或者去 `data.ttl` 找砂光机，都会找不到。把三栏笔记各加一列“用了哪张图”。
+
 ### 结果不同时从哪里查
 
 - 找不到模块时，用当前环境的 `python -m pip install -r requirements.txt` 安装依赖。

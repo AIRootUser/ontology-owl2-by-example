@@ -76,6 +76,34 @@ lib:StoredTool owl:equivalentClass [
 
 </details>
 
+## 把一句话翻成限制，再反过来读
+
+柜台说“这种工具只放分站”。先划出**从谁出发**、**沿哪条边**、**终点必须是什么**。在 `study/library.ttl` 末尾追加下段。方括号描述一个条件。`a` 把条件施加在一个工具上，没有改变整个 `keptAt` 属性的值域。
+
+~~~turtle
+lib:unlocatedTool a [
+    a owl:Restriction ;
+    owl:onProperty lib:keptAt ;
+    owl:allValuesFrom lib:BranchSite
+] .
+~~~
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a StoredTool
+~~~
+
+| 依次改动副本，每步都运行上面的命令 | 结果 | 用哪种情况解释 |
+| --- | --- | --- |
+| 只加上面的限制 | UNKNOWN | 完全没放也守规矩，放在东区也守规矩 |
+| 只将 `allValuesFrom` 改为 `someValuesFrom` | YES | 至少有一个分站，分站又是 Site |
+| 保持 some，只将 StoredTool 定义处的 `owl:equivalentClass` 改为 `rdfs:subClassOf` | UNKNOWN | 满足条件的工具可以留在 StoredTool 类外 |
+
+回到表格第二步，恢复 `owl:equivalentClass` 并保留 `someValuesFrom`。此时能确认存在地点，仍不能点名东区。用下条命令验证 UNKNOWN，随后删去追加段。如果题目要求“至少一处，而且每处都是分站”，两种限制需要一起用。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool keptAt eastSite
+~~~
+
 [Primer §5.2](https://www.w3.org/TR/owl2-primer/#Property_Restrictions) · [OWL 2 Manchester Syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
 
 ---

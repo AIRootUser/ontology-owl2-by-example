@@ -69,6 +69,18 @@ python examples/fieldwork/check.py
 
 </details>
 
+## 自己跑一次目录检索
+
+用[上一节的练习目录](06-rdf-to-owl.md#desk)。`.ttl` 放事实，`.rq` 放问题。运行下面一行。打开 `study/catalog.rq`，从 `WHERE` 读起。问号代表待填的格子。同名格子每次必须填同一个值。`SELECT` 决定交给你的列。
+
+~~~sh
+python examples/practice.py query study/catalog.ttl study/catalog.rq
+~~~
+
+拿 T101 手算。先填 `?concept = :drills`，经 `:powerTools` 到 `:equipment`，最后在起点概念取中文首选标签。T103 走同一路径。输出是两个实物，各带“电钻”。现在只删 `broader+` 的加号，重跑得到 **0 行**。因为每件实物的类别都要走两步才能到设备。恢复加号，改 `"zh"` 为 `"en"`，应看到两行 `Electric drills`。改回原样。
+
+为什么先改路径再改语言？同时改两个条件，零行时就分不清究竟没走到祖先，还是走到了却没有该语言的标签。
+
 核对依据见 [SKOS 词汇标签](https://www.w3.org/TR/skos-reference/#labels)、[语义关系](https://www.w3.org/TR/skos-reference/#semantic-relations)和[跨词表映射](https://www.w3.org/TR/skos-reference/#mapping)。
 
 ---

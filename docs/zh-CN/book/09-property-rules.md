@@ -75,6 +75,20 @@ lib:Asset owl:hasKey ( lib:issuerCode lib:assetCode ) .
 
 **动手核对**　打开[数据](../../../examples/owl2/library.ttl)，依次找到 `jo`、`drill`、`drillFromRepair`。按[实验步骤](../../../examples/owl2/README.md#简体中文)，在 [CheckLibrary.java](../../../examples/owl2/CheckLibrary.java) 中对照 `Property chain`、`Keys use both fields` 和 `Two known distinct sites` 三条检查。
 
+## 为什么没有存放记录的维修档案也被查到了？
+
+在 `study/library.ttl` 的原始副本上运行三问。先用手指沿管理、存放两条边走一次，再想想换成同一物品的另一个名字会怎样。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl jo coversTool drill
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill same drillFromRepair
+java -cp study/robot.jar examples/Probe.java study/library.ttl jo coversTool drillFromRepair
+~~~
+
+三项都是 YES。第一项依赖地点相接，第二项依赖 Asset 的复合键。第三项把两条证明接起来，同一件物品换用维修系统的名字，覆盖关系仍成立。现在**只把 drillFromRepair 那一段**的发行方由 `"east"` 改为 `"north"`。结果变成 YES、UNKNOWN、UNKNOWN。失去共同值只能拆掉一条证明，发行方不同本身还不足以证明物品不同。恢复原值。
+
+再做一次独立检查。原文还有 `eastSite adjacentTo westSite`，并声明相邻关系不可自反。即使删除东西站的 `differentFrom`，合并两站仍会推出自己与自己相邻。给电钻加第二个常设地点的冲突依旧存在。要单独研究功能性，必须同时隔离这条相邻事实，留意前一行的分号。
+
 [Primer §6.1](https://www.w3.org/TR/owl2-primer/#Property_Characteristics) · [Primer §6.2](https://www.w3.org/TR/owl2-primer/#Property_Chains) · [Primer §6.3](https://www.w3.org/TR/owl2-primer/#Keys) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
 
 ---

@@ -50,6 +50,24 @@ flowchart LR
 
 </details>
 
+## 在副本里造出第三种答案
+
+用[第 7 章的探针](07-core-owl.md#probe)。每次改动前保留一份原文，做完恢复 `study/library.ttl`。以下三次都问同一个类。先给每件工具写两列证据，“是 Tool”和“能排除 PowerTool”。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl wrench a NonPowerTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a NonPowerTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a NonPowerTool
+~~~
+
+扳手 YES，电钻 NO，未分类工具 UNKNOWN。电钻已经是 PowerTool，所以它不可能在补集里。未分类工具可以落在圈内也可以在圈外。试在文件末尾**只追加**这一句，重跑最后一条。
+
+~~~turtle
+lib:unlocatedTool a lib:HandTool .
+~~~
+
+答案变成 YES。现在把刚加的 `HandTool` 换成 `PowerTool`，答案变成 NO。若两行都留下，互斥条件就被违反。删掉实验行。再想一层，如果把定义中 `Tool` 这个条件删掉，连已知与 Tool 互斥的服务点也会符合“非电动”。这就是限定讨论范围的作用。
+
 [Primer §5.1](https://www.w3.org/TR/owl2-primer/#Complex_Classes)
 
 ---

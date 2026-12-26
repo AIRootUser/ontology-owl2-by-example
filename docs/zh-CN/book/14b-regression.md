@@ -25,10 +25,10 @@ flowchart LR
 
 ## 实验一　多算一张单，为什么多出一件工具？
 
-将[周报](../../../examples/loans/weekly.rq)另存为根目录的 `mine.rq`。只把时间上界的 `<` 改成 `<=`。先写下可能多出来的单号，再运行。
+打开[第 6 章](06-rdf-to-owl.md#desk)生成的[周报](../../../examples/loans/weekly.rq)副本 `study/weekly.rq`。只把时间上界的 `<` 改成 `<=`。先写下可能多出来的单号，再运行。
 
 ~~~sh
-python examples/loans/check.py --query mine.rq
+python examples/loans/check.py --query study/weekly.rq
 ~~~
 
 <details>
@@ -40,10 +40,10 @@ python examples/loans/check.py --query mine.rq
 
 ## 实验二　一次漏检为什么让测试失败？
 
-将[形状](../../../examples/loans/shapes.ttl)另存为 `mine.ttl`。如果保留了第二阶段同名作业，请另取文件名并替换命令中的路径。只删除以 `sh:targetSubjectsOf` 开始的那一整行。
+打开[形状](../../../examples/loans/shapes.ttl)副本 `study/shapes.ttl`。只删除以 `sh:targetSubjectsOf` 开始的那一整行。
 
 ~~~sh
-python examples/loans/check.py --shapes mine.ttl
+python examples/loans/check.py --shapes study/shapes.ttl
 ~~~
 
 <details>
@@ -57,8 +57,25 @@ python examples/loans/check.py --shapes mine.ttl
 
 合上参考答案。拿[原始快照](../../../examples/loans/loans.ttl)和[形状约定](13c-contract.md)独立重写两份文件。查询接口固定为 `?tool ?count ?latest ?loan ?who` 五列，按实物 IRI、借用单 IRI 升序排列，次数为整数，时间保留原数据类型。工具和借用人都要求一个 IRI，分别指向 Tool 和 Member。借出和归还均用 dateTime。时间窗口和并列规则见[周报题](13b-weekly.md)。
 
+**从空文件开始。** 新建 `study/report.rq` 与 `study/contract.ttl`。不要覆盖实验一、二的副本。按下面的顺序做，每一步都可以看到中间结果。
+
+| 写到哪一步 | 先问自己 | 可观察的结果 |
+| --- | --- | --- |
+| 只匹配单、工具和时间，按时间过滤 | 为什么 L4 不属于本周 | L1、L2、L3，共三张 |
+| 只按工具分组，加 COUNT 和 MAX | 标签会不会改变计数 | T101 两次、T102 一次 |
+| 加门槛，再把整段放入外层花括号 | 回表时共用了哪些变量 | 工具和最新时刻同时相等，取回 L2、小林 |
+| 从第 13.3 节的单条形状开始 | 哪些单根本进不来 | 删类型的 L3 暴露目标遗漏 |
+| 补全目标、类型、借用人及两个时间 | 不填归还时间会怎样 | L2 仍应通过，逆序时间要被拦住 |
+
+第一条命令读自己的五张单，第二条用自己的形状检查它们。两步独立运行。下面原有的联合测试再把你的两个文件放到更多快照中验证。若联合测试报列名错误，检查最终 SELECT 的别名与顺序。结果一样但排序不同，也会影响按行比较。
+
 ~~~sh
-python examples/loans/check.py --query mine.rq --shapes mine.ttl
+python examples/practice.py query study/loans.ttl study/report.rq
+pyshacl -s study/contract.ttl study/loans.ttl
+~~~
+
+~~~sh
+python examples/loans/check.py --query study/report.rq --shapes study/contract.ttl
 ~~~
 
 交一张变更记录，写清 **输入版本、只改了什么、第一条变化、保留的反例、恢复后结果**。程序比较行为，允许不同写法。有限样例不能证明任何输入上都正确。再自己造一个能击穿错误实现的样例。

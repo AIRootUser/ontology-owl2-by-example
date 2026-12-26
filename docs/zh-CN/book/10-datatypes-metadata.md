@@ -86,6 +86,23 @@ lib:ShortDurationHours a rdfs:Datatype ;
 
 一组人用 `tools:` 缩写词汇，另一组用 `lib:`。如果展开后的 IRI 相同，两组仍然在说同一个名字。反过来，即使文件名和前缀都不变，换掉导入版本也可能引入一条新的互斥公理。排查时记录本体 IRI、版本 IRI、实际载入的文件，再用本章的重叠反例比较结果。
 
+## 同一条 25 小时的记录，怎样得到三种判断？
+
+在 `study/library.ttl` 上先问一次，再逐行做下表的实验。每一次都从原版开始，运行同一命令。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan18 a ShortLoan
+~~~
+
+| 对 loan18 的操作 | 回答 | 哪个条件起作用 |
+| --- | --- | --- |
+| 保留 25 | UNKNOWN | 还可能有第二个值 |
+| 将 25 换成 24 | YES | 上端点也在区间内 |
+| 保留 25，追加 `lib:loan18 lib:durationHours 1 .` | YES | 至少一个合格值即可 |
+| 保留 25，只追加 `lib:durationHours a owl:FunctionalProperty .` | NO | 另一个不同的合格值已不可能 |
+
+若后两步叠在一起，先出现的是不一致。声明功能性之前要向业务方确认“计划时长”和“实际时长”是否被误放在同一个字段里。写入 `"24"` 还会碰到另一层问题，字符串不满足属性的整数值域。换成整数 `24`，恢复文件。
+
 [Primer §7](https://www.w3.org/TR/owl2-primer/#Advanced_Use_of_Datatypes) · [Primer §8.1](https://www.w3.org/TR/owl2-primer/#Annotating_Axioms_and_Entities) · [Primer §8.2](https://www.w3.org/TR/owl2-primer/#Ontology_Management) · [Primer §8.3](https://www.w3.org/TR/owl2-primer/#Entity_Declarations) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
 
 ---

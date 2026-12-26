@@ -42,6 +42,31 @@ flowchart LR
 
 借出必须恰好一个时间。归还可以暂缺，至多一个。没有归还值时，没有可违反大小关系的值对。因此 L2 能通过。若时间相等，允许立即归还。若要求“已经关闭的单据必须填归还时刻”，需要再定义关闭状态及相应条件。这个形状没有做出那项承诺。
 
+## 从一条业务约定写出第一份形状
+
+“每张借用单都必须交一个工具标识。”先圈出对象范围，再圈出沿哪条关系找值。最后问三件事，有几个、是不是标识、指到的东西是不是工具。把下面内容另存为 `study/one.ttl`。
+
+~~~turtle
+@prefix : <https://example.org/loans#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+:OneTool a sh:NodeShape ;
+    sh:targetClass :Loan ;
+    sh:property [
+        sh:path :tool ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class :Tool
+    ] .
+~~~
+
+~~~sh
+pyshacl -s study/one.ttl study/loans.ttl
+pyshacl -s study/shapes.ttl study/loans.ttl
+~~~
+
+先在未改的五张单上跑，两条都应显示 `Conforms: True`。现在只把 `study/loans.ttl` 的 `:L3 a :Loan ; :tool :T102 ;` 改为 `:L3 :tool :T102 ;`，保留后面的借用人、时间，重跑。简版仍通过，完整版出现 `ClassConstraintComponent`，焦点 L3。这里退出码 1 表示发现违规。若看到语法错误，先核对分号，校验还没开始。
+
+恢复类型，再另起一行加入 `:L3 :tool :T103 .`。这次两份报告都应指出 L3、tool、MaxCount。删掉新增行，两份回到通过。另试只保留 `:Lin` 作为工具值，一个 IRI 能通过数量和节点类型，却过不了 Tool 的类检查。最后还原 T102。
+
 ## 报告如何指向修复位置
 
 [检验程序](../../../examples/loans/check.py)每次重读原始图，只做一项改动，关闭额外预推理。定位一条结果时，先看 `sh:focusNode` 是哪张单，再看 `sh:resultPath` 指哪栏，最后读 `sh:sourceConstraintComponent`。下表省略组件名末尾的 `ConstraintComponent`。

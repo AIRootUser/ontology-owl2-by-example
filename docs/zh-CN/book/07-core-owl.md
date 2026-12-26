@@ -40,7 +40,7 @@ lib:keptAt owl:inverseOf lib:stores .
 lib:drill lib:normallyKeptAt lib:eastSite .
 ~~~
 
-先走子属性，推出 `lib:drill lib:keptAt lib:eastSite`。再走逆属性，推出 `lib:eastSite lib:stores lib:drill`。顺着同一条边换名字叫**子属性**，两端交换叫**逆属性**。你不能从“曾在图中写过存放于”反推它就是常设存放点。若要让两个名字表达完全一样的关系，用 `owl:equivalentProperty` 表达双向包含。数据属性也可以有子属性与等价属性。
+先走子属性，推出 `lib:drill lib:keptAt lib:eastSite`。再走逆属性，推出 `lib:eastSite lib:stores lib:drill`。**子属性**保留方向，从更具体的关系推出一般关系。**逆属性**交换两端。你不能从“曾在图中写过存放于”反推它就是常设存放点。若要让两个名字表达完全一样的关系，用 `owl:equivalentProperty` 表达双向包含。数据属性也可以有子属性与等价属性。
 
 <a name="p-4-6"></a>
 
@@ -87,6 +87,28 @@ lib:drill lib:normallyKeptAt lib:eastSite .
 
 </details>
 
+<a name="probe"></a>
+
+## 拿自己的文件问推理机
+
+纸上推理可以继续做。要实际检验，从[第 6 章](06-rdf-to-owl.md#desk)建好 `study/`，安装 [JDK 17](https://adoptium.net/temurin/releases/?version=17)，从 [ROBOT 1.9.11](https://github.com/ontodev/robot/releases/tag/v1.9.11) 的 Assets 下载 `robot.jar` 放成 `study/robot.jar`。这是本书自动测试用的版本。重开终端后激活 Python 环境。分别检查 Java、编译器和下载内容。最后一行应为 `True`。若为 `False`，核对版本和文件后再运行 Java 实验。
+
+~~~sh
+java -version
+javac -version
+python -c "import hashlib; print(hashlib.file_digest(open('study/robot.jar','rb'),'sha256').hexdigest() == '53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26')"
+~~~
+
+第 7 至 11 章的探针只读 `study/library.ttl`，它是完整案例的副本。以下命令最后三个词分别是主语、问题、对象。`a` 问类型，`same` 问是否同一对象，其他词问对象关系。名字区分大小写，不用写 `lib:`。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a Tool
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan17 forTool wrench
+java -cp study/robot.jar examples/Probe.java study/library.ttl futureLoan forTool wrench
+~~~
+
+三次依次是 `YES`、`NO`、`UNKNOWN`。第二个问题有明确的否定断言，第三个问题换了一笔借用，两边都缺证明。[探针](../../../examples/Probe.java)先检查 OWL 2 DL 结构和一致性，再分别问正面和反面。`INCONSISTENT` 时先撤回冲突的改动。拼写错误会单独报错，不计作未知。遇到找不到 Java 源文件，请回到仓库根目录。若找不到 OWLAPI 包，检查 jar 的实际文件名和所在目录。
+
 ### 第一次对照推理机
 
 打开[完整案例的核对表](../../../examples/owl2/README.md#简体中文)。先预测删除 `PowerTool` 到 `Tool` 的子类公理后，能否仍然证明电钻是工具。先只考虑本章第一个代码块，再考虑完整文件。
@@ -94,7 +116,7 @@ lib:drill lib:normallyKeptAt lib:eastSite .
 <details>
 <summary>核对两种输入</summary>
 
-第一个片段删去子类关系后没有别的证据。完整文件还有另一条推理路径，常设存放点推出 `keptAt`，其定义域又推出 Tool。运行[共享命令](../../../examples/owl2/README.md#commands--命令)观察原模型的 `Subclass membership`，再用文件副本和推理机复核变动。单个结果正确，不能证明推理机只走了你期待的路径。
+第一个片段删去子类关系后没有别的证据。完整文件还有另一条推理路径，常设存放点推出 `keptAt`，其定义域又推出 Tool。还有一条，`loan17 forTool drill` 的值域同样推出 Tool。在副本中删掉 `lib:PowerTool a owl:Class ;` 下方的子类行，并一起删去文件末尾从 `[] a owl:Axiom` 开始的整段，它注释的正是这条公理。重跑第一条探针仍得到 YES。再删掉电钻的 `normallyKeptAt` 行和 loan17 的 `forTool` 行，结果才变成 UNKNOWN。恢复三行和注释。单看一个正确答案无法判断用了哪条路径。
 
 </details>
 

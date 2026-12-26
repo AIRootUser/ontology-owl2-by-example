@@ -82,6 +82,30 @@ flowchart LR
 
 </details>
 
+## 用一份文件区分三种“没找到”
+
+把下面的查询保存成 `study/stored.rq`。同样的输入分别交给三个工具。若已改过本体，先恢复[第 7 章副本](07-core-owl.md#probe)。
+
+~~~sparql
+PREFIX lib: <https://example.org/ontology-course/library#>
+SELECT ?tool WHERE { ?tool a lib:StoredTool }
+ORDER BY ?tool
+~~~
+
+~~~sh
+java -jar study/robot.jar validate-profile --profile DL --input study/library.ttl
+python examples/practice.py query study/library.ttl study/stored.rq
+python examples/practice.py query study/library.ttl study/stored.rq --rl
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a StoredTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a StoredTool
+~~~
+
+- `validate-profile` 检查结构能否按 OWL 2 DL 处理。原版通过，依然没有回答谁是已存放工具。把两个已知不同的常设点同时给电钻，结构仍可以合规，逻辑却冲突。
+- 第一次查询 0 行。原文没有把任何个体直接写成 StoredTool。启用规则后得到三行，drill、drillFromRepair 和 wrench。其中两行是同一台电钻的两个名字。若你要数实物，先回看第 9 章的身份规则。能在这道题上补出事实，无法保证规则覆盖整份本体的全部构造。
+- 两次探针分别得到 YES 和 UNKNOWN。若目标是确定“某工具肯定没有存放点”，只靠结果表里没有它就下结论，会在第二个个体上出错。选工具前先写好你要哪种证据。
+
+如果第一步通过而规则查询为空，逐字比较前缀，再查数据和定义是否在同一张图。若结构检查失败，先定位违规公理，再讨论推理结果。
+
 [Primer §9](https://www.w3.org/TR/owl2-primer/#OWL_2_DL_and_OWL_2_Full) · [Primer §10.1](https://www.w3.org/TR/owl2-primer/#OWL_2_EL) · [Primer §10.2](https://www.w3.org/TR/owl2-primer/#OWL_2_QL) · [Primer §10.3](https://www.w3.org/TR/owl2-primer/#OWL_2_RL) · [Primer §11](https://www.w3.org/TR/owl2-primer/#OWL_Tools) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT Profile 检查](https://robot.obolibrary.org/validate-profile.html)
 
 ---

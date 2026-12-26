@@ -64,6 +64,30 @@ python examples/fieldwork/check.py
 
 </details>
 
+## 查漏，为什么日报只剩一次测量？
+
+~~~sh
+python examples/practice.py query study/readings.ttl study/volts.rq
+~~~
+
+在 `study/readings.ttl` 找 `:r2`。手算 `17900 × 0.001 = 17.9`，和 r1 的 18.2 伏比较，按结果时间晚一小时的读数低了 0.3 伏。小数尾零不影响数值。只将 r2 的 `:millivolt` 改成 `:mV`，再运行上面的命令。现在只有一行。`VALUES` 只接受两种约定的单位标识，拼写不同的单位在换算前就被过滤了。
+
+把下面的检查另存为 `study/units.rq`。它独立列出所有测量及可选单位。运行第二条命令，应能看到 r2 及新单位。若整条单位属性缺失，对应格子显示 `—`。这样能区分“没有测量”和“测量无法转换”。先确认来源单位，再将它改回 `:millivolt`，重新检查两行。
+
+~~~sparql
+PREFIX : <https://example.org/workshop#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+SELECT ?reading ?unit WHERE {
+  ?reading a sosa:Observation .
+  OPTIONAL { ?reading :unit ?unit }
+}
+ORDER BY ?reading
+~~~
+
+~~~sh
+python examples/practice.py query study/readings.ttl study/units.rq
+~~~
+
 查阅 [SOSA 观测](https://www.w3.org/TR/vocab-ssn/#SOSAObservation)、[现象时间](https://www.w3.org/TR/vocab-ssn/#SOSAphenomenonTime)和[结果时间](https://www.w3.org/TR/vocab-ssn/#SOSAresultTime)。
 
 ---

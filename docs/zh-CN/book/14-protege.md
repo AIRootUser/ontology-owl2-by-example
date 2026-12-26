@@ -48,6 +48,21 @@ flowchart LR
 
 按[安装与命令](../../../examples/owl2/README.md#简体中文)准备 JDK 17 与 ROBOT，运行 `CheckLibrary.java`。脚本先检查 DL 结构，再在内存中建立单独的冲突副本。请找出 `Classified by a definition` 和 `Two known distinct sites` 两行。
 
+### 先隔离导致冲突的证据
+
+沿用[第 7 章的 JDK 与 jar](07-core-owl.md#probe)。第一行读取仓库原版，第二行读自己的副本。第一行最后的 PASS 代表程序在内存里成功复现反例。第二行在干净副本上应为 YES。
+
+~~~sh
+java -cp study/robot.jar examples/owl2/CheckLibrary.java examples/owl2/library.ttl
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a StoredTool
+~~~
+
+1. 在 `study/library.ttl` 末尾追加 `lib:drill lib:normallyKeptAt lib:westSite .`，只重跑第二行，先看到 INCONSISTENT。这时不要把旧的类型结果当成本次输出。
+2. 保留新增事实，只把这一行的 `normallyKeptAt` 换成上位属性 `keptAt`，重跑恢复 YES。一般存放关系允许多处，常设关系才有上限。两个站点一直都在，改变的是关系的含义。
+3. 撤掉新增行，再跑第二行。写下最小冲突所需的条件，包含两条常设事实、功能性，以及“两个站点不能相同”的证据。第 9 章还有一条经由相邻关系证明不同的路径。
+
+走路线 A 也用这个办法。先恢复临时文件重开并启动推理机，再单独加回那条错边。若界面看不到新结果，确认打开的是修改后的文件、推理机已重新计算，并区分手填的类型和推理类型。
+
 <a name="task-14-b"></a>
 
 **试一试 · 14-B**　为什么给电钻加第二个常设存放点会冲突？删去地点不同的条件，单凭两条关系和功能性还会冲突吗？

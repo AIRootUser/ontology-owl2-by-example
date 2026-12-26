@@ -45,6 +45,22 @@ flowchart LR
 
 </details>
 
+## 逐行排除，别把最后一步提前
+
+在 `study/library.ttl` 末尾**每次只加一行**。每加一行就保存并运行同一条命令。
+
+~~~turtle
+lib:awaitingInspection a owl:NamedIndividual, lib:InventoryState .
+lib:awaitingInspection owl:differentFrom lib:onShelf, lib:checkedOut .
+lib:awaitingInspection owl:differentFrom lib:underRepair .
+~~~
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl awaitingInspection same underRepair
+~~~
+
+预期依次是 UNKNOWN、YES、INCONSISTENT。如果第一步就报错，检查是否一次粘了三行。如果第二步仍未知，检查用的是 `differentFrom` 还是仅仅给它起了新名字。撤掉三行。若要真的引入第四个独立状态，应修改原列表并更新 `AllDifferent`。再追加一个更长的等价枚举会让新旧定义同时生效，原来的三个候选仍然限制着这个类。
+
 [Primer §5.4](https://www.w3.org/TR/owl2-primer/#Enumeration_of_Individuals)
 
 ---

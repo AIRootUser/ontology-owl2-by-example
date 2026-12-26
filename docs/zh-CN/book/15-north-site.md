@@ -42,11 +42,11 @@ flowchart LR
 
 ## 第三步　运行、追踪、修改
 
-将 `examples/owl2/library.ttl` 复制到练习目录，命名为 `north.ttl`。根据上表追加北区事实，保留文件开头的前缀声明。想直接核对结果，可以先复制本章“参考建模与核对”里的 Turtle 片段，追加到文件末尾。以下命令都在练习目录中执行。
+按[第 6 章](06-rdf-to-owl.md#desk)执行过 `python examples/practice.py init` 后，打开它准备的独立副本 `study/north.ttl`。根据上表追加北区事实，保留文件开头的前缀声明。想直接核对结果，可以先复制本章“参考建模与核对”里的 Turtle 片段，追加到文件末尾。下面所有命令从仓库根目录执行，`study/` 是练习目录。
 
 先检查一致性并分类，再用 SPARQL 匹配 `lib:amina lib:coversTool ?tool`。如果环境不提供 SPARQL 蕴涵，就在包含推理结果的图上查询。保留原始事实可以让你在修改公理后重新计算结果。
 
-用[同一版 ROBOT](../../../examples/owl2/README.md#简体中文)把推理结果写到新文件。把以下查询保存为 `north.rq`，然后把命令里的 `/path/to/robot.jar` 改成下载的文件路径。
+用[同一版 ROBOT](../../../examples/owl2/README.md#简体中文)把推理结果写到新文件。按[第 7 章](07-core-owl.md#probe)放好 `study/robot.jar`。把以下查询保存为 `study/north.rq`。先查原图，再导出推理图和结果。
 
 ~~~sparql
 PREFIX lib: <https://example.org/ontology-course/library#>
@@ -54,16 +54,15 @@ SELECT ?tool WHERE { lib:amina lib:coversTool ?tool . }
 ~~~
 
 ~~~sh
-java -jar /path/to/robot.jar reason --reasoner hermit --input north.ttl \
-  --axiom-generators "ClassAssertion PropertyAssertion" --include-indirect true \
-  --output north-inferred.ttl query --query north.rq north.csv
+python examples/practice.py query study/north.ttl study/north.rq
+java -jar study/robot.jar reason --reasoner hermit --input study/north.ttl --axiom-generators "ClassAssertion PropertyAssertion" --include-indirect true --output study/north-inferred.ttl query --query study/north.rq study/north.csv
 ~~~
 
 `north.csv` 应得到一行 `https://example.org/ontology-course/library#saw`。如果对未推理的 `north.ttl` 直接运行这条查询，就没有匹配行。
 
 ### 复核另外两项分类
 
-在引入冲突之前，把下面的内容保存为 `types.rq`。用 `java -jar /path/to/robot.jar query --input north-inferred.ttl --query types.rq types.csv` 查询刚才生成的结果图。应返回两行。它们说明电锯满足已存放工具定义，借用满足短期定义。
+在引入冲突之前，把下面的内容保存为 `study/types.rq`。用下一组命令的第一行查询刚才生成的结果图。应返回两行。它们说明电锯满足已存放工具定义，借用满足短期定义。
 
 ~~~sparql
 PREFIX lib: <https://example.org/ontology-course/library#>
@@ -76,16 +75,21 @@ SELECT ?item ?type WHERE {
 }
 ~~~
 
-零行查询不能证明否定。第 4 问用[双向蕴涵检查](../../../examples/owl2/CheckLibrary.java)复核。在仓库根目录运行第 14 章的 `CheckLibrary.java` 命令，把末尾的输入文件换成练习目录下 `north.ttl` 的完整路径。查看 `Missing site leaves stored status unknown`，再回到练习目录。
+~~~sh
+java -jar study/robot.jar query --input study/north-inferred.ttl --query study/types.rq study/types.csv
+java -cp study/robot.jar examples/Probe.java study/north.ttl unlocatedTool a StoredTool
+~~~
+
+`VALUES` 只列出要检查的两对候选。最后的 `?item a ?type` 才逐对向图取证。删掉这一行，两对会无条件返回，原图上也会冒出假阳性。第 4 问用第二行直接复核原文件中的 `unlocatedTool`，应得到 UNKNOWN。
 
 ## 第四步　分别制造一个逻辑冲突和一次校验失败
 
 先追加 `lib:saw lib:normallyKeptAt lib:eastSite .`，重新执行第三步里读取 `north.ttl` 的 `reason --reasoner hermit` 命令。旧的 `north-inferred.ttl` 不会随输入自动刷新。预期推理机报告本体不一致。对照第九章解释是哪三个前提同时造成冲突，然后撤掉刚才添加的三元组。
 
-再从[快速实验](../../../examples/tool-library/shapes.ttl)复制 `shapes.ttl` 到练习目录，把第一行改成 `@prefix lib: <https://example.org/ontology-course/library#> .`，把 `sh:targetClass lib:Tool` 改成 `sh:targetNode lib:saw`。这次只检查电锯。使用快速实验的 Python 环境运行下面的命令，确认得到 `Conforms: True`。
+再打开[快速实验形状](../../../examples/tool-library/shapes.ttl)的独立副本 `study/north-shapes.ttl`，把第一行改成 `@prefix lib: <https://example.org/ontology-course/library#> .`，把 `sh:targetClass lib:Tool` 改成 `sh:targetNode lib:saw`。这次只检查电锯。使用快速实验的 Python 环境运行下面的命令，确认得到 `Conforms: True`。
 
 ~~~sh
-pyshacl -s shapes.ttl north.ttl
+pyshacl -s study/north-shapes.ttl study/north.ttl
 ~~~
 
 把电锯记录末尾的 `lib:issuerCode "north" ;` 改为 `lib:issuerCode "north" .`，再删除下一行资产编号。这样 Turtle 语法仍然正确。分别重跑 ROBOT 和 pySHACL，看看哪一个能指出缺少编号。
@@ -116,6 +120,27 @@ lib:loanNorth a owl:NamedIndividual ;
 5. 删去第二条地点后再删掉编号，模型依旧可以一致。键没有要求编号存在，提交用的 SHACL 形状才会报告缺少编号。
 
 </details>
+
+## 第五步　交给别人复算
+
+恢复电锯的编号和分号，确认只剩一个常设点。把两条导出命令再跑一遍，留下干净的 CSV。下方命令另起临时目录，从**本次提交的事实**重新推理并执行你写的查询，不读取旧 CSV。输入为 `study/north.ttl`、`study/north.rq`、`study/types.rq`、`study/north-shapes.ttl` 和 `study/robot.jar`。最后应出现 `PASS North`。
+
+~~~sh
+python examples/practice.py north
+~~~
+
+| 要保留的证据 | 预期 | 偏离时首先检查 |
+| --- | --- | --- |
+| 直接查两条查询 | 都是 0 行 | 是否把答案写回原图或读了旧推理文件 |
+| 推理再查 | saw 一行，分类两行 | 沿 amina → northSite ← saw 逐个核对完整 IRI，再检查时长是否为整数 |
+| 把管理关系拿掉 | 覆盖结果消失，分类仍两行 | 若还有结果，检查查询是否真正匹配负责关系 |
+| 单独把 6 改为 25 | 覆盖仍在，只查到 StoredTool | ShortLoan 未命中，在开放世界下仍不能推出它的否定 |
+| 分别缺号、多号、错类型 | saw 的 assetCode 分别触发 MinCount、MaxCount、Datatype | 若全部通过，先检查形状的命名空间与目标 |
+| 加第二个不同常设点，随后撤回 | 先不一致，再恢复 | 这是第四步的手动冲突实验，要另存记录 |
+
+验收器按本题给定的名字、列名和原始事实核对。若要接入第三家分站，先替换问题里的负责人、站点、物品和发行方，重画新的预期表，尤其确认跨站重号是否允许。只有这些决定做完，才值得把同一套方法搬到[下一阶段的企业数据](16-business.md)。
+
+**选做，检查练习环境。** 若想判断是自己的作业还是环境有问题，可在仓库根目录运行 `python examples/test_practice.py`。[七项回归测试](../../../examples/test_practice.py)会在临时目录用书中的代码块重建样例，覆盖第一张图、维修单改派、西区可选列、并列周报、规则扩展、推理探针及北区验收。没有 `study/robot.jar` 时两项 Java 相关测试会标记为跳过。看到 `skipped` 就不能当作全套通过。
 
 ## 迁移题　换一个领域还会做吗？
 

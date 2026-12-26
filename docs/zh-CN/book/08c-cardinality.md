@@ -52,6 +52,26 @@ flowchart LR
 
 </details>
 
+## 自己补一半证据
+
+用原始副本问下面两个问题。第一个缺上界，第二个缺名字，所以都是 UNKNOWN。
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan17 a SingleToolLoan
+java -cp study/robot.jar examples/Probe.java study/library.ttl futureLoan forTool wrench
+~~~
+
+只给 `loan17` 补一个上界。第三行说数的是 Tool 类型的对象，所以这里用 `maxQualifiedCardinality`。把下面这段追加到 `study/library.ttl`，再问第一题。哪条旧事实给了下界？
+
+~~~turtle
+lib:loan17 a [ a owl:Restriction ;
+    owl:onProperty lib:forTool ;
+    owl:onClass lib:Tool ;
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+~~~
+
+旧的 `forTool drill` 给出至少一个，现在至多一个，合起来推出 YES。删掉追加段。换个方向验证上限，另加 `lib:futureLoan lib:forTool lib:drill, lib:wrench .`。重跑第二题得到 INCONSISTENT。文件中扳手与电钻明确不同。若换成 `drill` 与 `drillFromRepair`，两个名字可以共指，第二题得到 NO，因为唯一名额已经给了与扳手不同的电钻。做完删去实验行。
+
 [Primer §5.3](https://www.w3.org/TR/owl2-primer/#Property_Cardinality_Restrictions)
 
 ---

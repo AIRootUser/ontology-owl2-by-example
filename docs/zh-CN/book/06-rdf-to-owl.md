@@ -34,7 +34,7 @@ lib:drill lib:assetCode "T-101" .
 
 ## 前缀、IRI 和可读名称
 
-`lib:` 只是当前文件中的缩写。同一文件把它改成 `ex:`，同时改所有使用处，展开后的 IRI 可以完全不变。反之，两个文件都写 `lib:Tool`，如果前缀对应的完整地址不同，两个类也不同。复制代码前先看前缀。
+`lib:` 只是当前文件中的缩写。同一文件把它改成 `ex:`，同时改所有使用处，展开后的 IRI 可以完全不变。反之，两个文件都写 `lib:Tool`，如果前缀对应的完整地址不同，展开后是两个不同的 IRI。普通 RDF 匹配不会自动连起来。两个类是否恰好拥有相同成员，还要看公理。复制代码前先看前缀。
 
 如果你要把“东区”作为一个可继续描述的服务点，就给它一个 IRI。给界面显示名字时，可以附上中英文 `rdfs:label`。对结构内部临时用的节点，可以用**空白节点**。它在这份 RDF 图里能与别的节点相连，但没有给外部数据使用的全局名字。连续出现两次独立的 `[ ... ]` 会引入两个空白节点，不能把它们当作一个现成的命名资源。
 
@@ -82,6 +82,57 @@ lib:drill a lib:PowerTool ;
 <summary>核对答案</summary>
 
 可以写 `lib:ladder a lib:Tool ; lib:keptAt lib:eastSite .`。从“属于工具”本身推不出“属于电动工具”，因为已知子类公理的方向是电动工具到工具。至于“已存放工具”这一类，能否推出取决于是否加载了对应的定义。
+
+</details>
+
+<a name="desk"></a>
+
+## 第一次落盘，先看工具读到了什么
+
+1. 在 GitHub 仓库首页选择 **Code → Download ZIP**，解压。用编辑器打开能同时看到 `requirements.txt` 和 `examples` 的那一层文件夹。在这里开终端。下文的命令都从这一层运行。
+2. 按[首页安装步骤](../../../README.zh-CN.md#跑一次实验)创建并激活 Python 3.12 环境。Windows PowerShell 只执行对应的激活行。新开终端时重新激活即可。运行下方第一组命令，路径应包含 `.venv`，最后出现 `Ready`。
+3. 在新建的 `study` 目录里用纯文本编辑器创建 `first.ttl`，保存为 UTF-8。复制本章**第一段**，包括两行前缀，别复制围栏。按上题补上梯子的两条事实，保存，再运行第二组命令。
+
+~~~sh
+python -c "import sys; print(sys.executable)"
+python examples/practice.py init
+~~~
+
+~~~sh
+python examples/practice.py rdf study/first.ttl
+~~~
+
+**先故意出错一次。** 只填电钻时，会看到两条 `Missing` 和展开后的完整地址。把地点写成 `"eastSite"` 会同时出现一条多出和一条缺少。对比引号与尖括号，修好后应看到下面三行。检查按图比较，允许调整顺序、缩写和添加显示标签。
+
+~~~text
+PASS 6 triples / 六条事实正确
+raw / 原始 drill a Tool = False ladder a PowerTool = False
+RL / 规则扩展 drill a Tool = True ladder a PowerTool = False
+~~~
+
+两条前缀只是缩写声明。四条原始事实加梯子的两条得到六条。`raw` 看你写了什么，`RL` 在内存中按规则补事实，文件不变。后者能从子类推出电钻是工具。梯子两次都是 `False`，表示图里没找到那条断言，不能用它证明梯子一定不带电。若自己提前填了推论，核对器会报 `Extra`，因为这次要观察推理发生在哪里。
+
+后面都在 `study/` 练习。`init` 只补缺少的副本。想重做某题，先把那一份改名留档，再运行 `init`。`first.ttl` 由你自己写，复制的材料中没有它。遇到找不到文件，先查是否另存为了 `.ttl.txt`，再确认终端仍在仓库根目录。
+
+## 把纸背的维修单带进来
+
+取出[第 5 章的交接单](05-design-method.md)。现在为三张单补上开单时刻。新建 `study/tickets.ttl`，先自己写。用 `:concerns` 连接单与实物，`:opened` 写开单时刻，`:model` 连接实物和型号。这里冒号前留空也是一种前缀。带 `^^` 的写法给引号里的内容标明数据类型。先照抄日期的格式，[第 10 章](10-datatypes-metadata.md)再讨论值的范围。
+
+<details>
+<summary>核对完整输入，保留给第 13.2 节</summary>
+
+~~~turtle
+@prefix : <https://example.org/repairs#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:S1 :model :M8 .
+:S2 :model :M8 .
+:W1 :concerns :S1 ; :opened "2026-06-01T09:00:00Z"^^xsd:dateTime .
+:W2 :concerns :S1 ; :opened "2026-06-04T14:00:00Z"^^xsd:dateTime .
+:W3 :concerns :S2 ; :opened "2026-06-02T10:00:00Z"^^xsd:dateTime .
+~~~
+
+顺着 W2 找 S1，再找 M8。检查 W2 的日期是否还连在 W2 上。若连在 S1 上，W1 的周一和 W2 的周四就分不清了。这里用独立的命名空间，暂时只录事实。下一个阶段会用[实际查询](13b-weekly.md#tickets)检验你在纸上预测的变化。
 
 </details>
 

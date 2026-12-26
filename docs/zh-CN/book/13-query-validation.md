@@ -39,6 +39,26 @@ SHACL base + missing-code record conforms: False
 All lab checks passed.
 ~~~
 
+## 从一个变量写起
+
+这一章都改[第 12 章](12-capstone.md)的 `study/west/` 副本。先别开推理。把这段保存为 `study/east.rq`，用第二个代码块第一行直接查事实。第二行留给后面的改动，每次改完 `study/west/find-tools.rq` 或数据都用它。
+
+~~~sparql
+PREFIX lib: <https://example.org/tool-library#>
+SELECT ?tool ?code WHERE {
+  ?tool lib:keptAt lib:eastSite .
+  ?tool lib:assetCode ?code .
+}
+ORDER BY ?code
+~~~
+
+~~~sh
+python examples/practice.py query study/west/data.ttl study/east.rq
+python study/west/run.py
+~~~
+
+`PREFIX` 展开名字，`WHERE` 里的点结束一项匹配。先用第一条填 `?tool`，有 drill、ladder 两种填法。第二条只能拿同一件的编号，剩两行。`SELECT` 取列，`ORDER BY` 排序。试把第二条的 `?tool` 单独改成 `?other`，重跑第一条命令。两件工具各能搭配两个编号，变四行，其中两行把别人的编号贴到了自己身上。把变量改回去。第 11 章出现过两个名字指向一件实物，这里是两个独立变量产生了错配。两种错误都不能只靠删重复行解决。
+
 **练习。** 暂时把查询改成数据中记录的方向，并删去 `StoredTool` 类型模式。运行脚本时去掉 `--check`，做完后还原查询。推理前能看到几条记录？
 
 <details>
@@ -51,7 +71,7 @@ All lab checks passed.
 <details>
 <summary>核对判断与理由</summary>
 
-使用 `?tool lib:keptAt lib:eastSite ; lib:assetCode ?code .` 时，推理前就能看到两条。还可以给砂光机补上 `lib:assetCode 103` 继续做校验练习。值虽然存在，但 Turtle 会把它当作整数，因此 SHACL 报告图会出现数据类型违规。
+使用 `?tool lib:keptAt lib:eastSite ; lib:assetCode ?code .` 时，推理前就能看到两条。还可以在 `study/west/data-invalid.ttl` 末尾另起一行加 `lib:sander lib:assetCode 103 .`，运行副本，随后删掉这行。值虽然存在，但 Turtle 会把它当作整数，因此 SHACL 报告图会出现数据类型违规。
 
 </details>
 
@@ -59,7 +79,7 @@ All lab checks passed.
 
 西区服务点收到一把扳手。扩展后的模型应该能回答两个问题。西区服务点存放了哪些工具？哪些工具记录符合资产编号要求？
 
-1. 复制整个 [快速实验目录](../../../examples/tool-library)，在副本的 `data.ttl` 里操作。把 `westSite` 建成服务点，把 `wrench` 建成工具，录入存放关系，并指定资产编号 T-201。
+1. 在 `study/west/data.ttl` 里操作。把 `westSite` 建成服务点，把 `wrench` 建成工具，录入存放关系，并指定资产编号 T-201。
 2. 在副本的 `find-tools.rq` 里把 `lib:eastSite` 改为 `lib:westSite`。运行副本中的 `run.py` 时去掉 `--check`，因为验证模式使用的是原始案例的预期答案。
 3. 把扳手记录中 `lib:westSite` 后的分号改成句号，再删掉编号那一行并重新运行。分别查看基础数据的 SHACL 结果，以及加入故意缺少编号的砂光机后的结果。恢复扳手的编号后，基础数据应重新通过校验。
 
@@ -91,7 +111,7 @@ lib:l1 lib:item lib:wrench ; lib:borrower lib:jo ; lib:out "Mon" ; lib:back "Tue
 lib:l2 lib:item lib:wrench ; lib:borrower lib:lin ; lib:out "Thu" .
 ~~~
 
-在支持 SPARQL 的工具里单独运行下面的查询。这里返回四列，不要用它替换只处理两列的实验脚本查询。
+在 `study/west/data.ttl` 追加上面两行。把下面的查询保存为 `study/back.rq`。它返回四列，独立运行，保留原来两列的 `find-tools.rq`。
 
 ~~~sparql
 PREFIX lib: <https://example.org/tool-library#>
@@ -101,6 +121,12 @@ SELECT ?loan ?who ?out ?back WHERE {
 }
 ORDER BY ?loan
 ~~~
+
+~~~sh
+python examples/practice.py query study/west/data.ttl study/back.rq
+~~~
+
+观察 `l2` 那行的 `—`。试把 `OPTIONAL { ?loan lib:back ?back }` 换成 `?loan lib:back ?back .`，保存并重跑。
 
 两行都有借出时间，第二行的归还时间没有绑定。去掉 OPTIONAL 的外层结构并把归还关系改成必选后，只剩第一行。未绑定也可能因为资料延迟。
 
