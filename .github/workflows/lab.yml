@@ -18,6 +18,10 @@ jobs:
       - name: Check bilingual navigation, examples and Primer links
         run: python examples/check_book.py
       - run: python examples/tool-library/run.py --check
+      - name: Check catalog paths and SOSA readings
+        run: python examples/fieldwork/check.py
+      - name: Check loan reports, shapes and the offline snapshot
+        run: python examples/loans/check.py
 
   owl2-dl:
     runs-on: ubuntu-latest
@@ -37,3 +41,13 @@ jobs:
         run: java -cp "$RUNNER_TEMP/robot.jar" examples/owl2/CheckLibrary.java examples/owl2/library.ttl
       - name: Compare all 16 offline exercise results with HermiT
         run: java -cp "$RUNNER_TEMP/robot.jar" examples/owl2/CheckRestrictions.java examples/owl2
+      - name: Check the repair assignment and its reference solution
+        run: |
+          check=(java -cp "$RUNNER_TEMP/robot.jar" examples/model-clinic/CheckRepair.java)
+          if "${check[@]}" examples/model-clinic/starter.ttl > "$RUNNER_TEMP/starter.log" 2>&1; then
+            echo "The starter must fail B, C, E and F."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/starter.log"
+          test "$(awk '/^FAIL / {printf "%s", substr($2,1,1)}' "$RUNNER_TEMP/starter.log")" = BCEF
+          "${check[@]}" examples/model-clinic/solution.ttl
