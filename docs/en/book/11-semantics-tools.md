@@ -52,7 +52,7 @@ Before optimizing, demonstrate the required inference on a small example. Then l
 
 | Question | Tool or check |
 | --- | --- |
-| What definition was written and what types were inferred? | Inspect the [complete example](../../../examples/owl2/library.ttl) in Protégé |
+| What definition was written and what types were inferred? | New to Protégé? Follow the [small model walkthrough](14-protege.md#gui) through the instance query. Then open this chapter's [complete example](../../../examples/owl2/library.ttl) separately and compare the types of `drill` in that window before and after starting HermiT |
 | Does the ontology conform to a profile? | Use an OWLAPI profile checker or ROBOT `validate-profile` and review violations |
 | Does a consequence follow and is the ontology consistent? | Use a reasoner that supports the necessary constructs, such as HermiT in the [verified example](../../../examples/owl2/README.md) |
 | Which graph patterns match this dataset? | Use SPARQL and identify the asserted, materialized, or entailment-aware dataset |

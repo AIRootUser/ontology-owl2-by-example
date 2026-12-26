@@ -8,7 +8,7 @@ Build from source facts. Deliver `north.ttl`, the query, a validation shape and 
 
 ## Prepare your workspace
 
-Start from the [OWL 2 DL sample](../../../examples/owl2/library.ttl). Leave West Site edits in the quick lab copy. Prepare JDK 17 and ROBOT following [Chapter 14, route B](14-protege.md#cli) and activate the [Chapter 12 Python environment](12-capstone.md). For a visual check in Protégé, open the full file directly.
+Start from the [OWL 2 DL sample](../../../examples/owl2/library.ttl). Leave West Site edits in the quick lab copy. Prepare JDK 17 and ROBOT following [Chapter 14, route B](14-protege.md#cli) and activate the [Chapter 12 Python environment](12-capstone.md). For a [visual check in Protégé](#gui-north), first enter the facts in step three.
 
 ```mermaid
 flowchart LR
@@ -81,6 +81,33 @@ java -cp study/robot.jar examples/Probe.java study/north.ttl unlocatedTool a Sto
 ~~~
 
 `VALUES` supplies two candidate pairs. Only `?item a ?type` checks each one against the graph. Removing that line would return both unconditionally, even on raw data. For question four use the second command to check `unlocatedTool` in the original file directly. Expect UNKNOWN.
+
+<a name="gui-north"></a>
+
+### Use Protégé to trace why Amina covers the saw
+
+Before adding a second normal site, use **File → Open…** to open **`study/north.ttl`** with your North facts appended. The ontology name is still `library`. Check the filename at the end of the title bar. The original `library.ttl` lacks the North facts, while the export `north-inferred.ttl` already contains the conclusions. Follow [Chapter 14](14-protege.md#gui) to display short names, start HermiT and check **Show Inferences**.
+
+In **Entities → Individuals**, click `amina`. The two links at the lower right have different origins. You entered only `managesSite northSite`. The reasoner supplied `coversTool saw`. That also explains why matching the second link directly in the source returned zero rows.
+
+![The asserted management link and inferred coversTool saw appear together for amina](../../../examples/protege/amina.png)
+
+Click the **?** on the **coversTool saw** row. Rearrange the five lines in the explanation into a path. Start with `saw normallyKeptAt northSite`. The subproperty axiom gives you `saw keptAt northSite`. Reverse the direction with the inverse property to obtain `northSite stores saw`. Now you can follow `amina managesSite northSite` by that storage link and apply the property chain to infer `amina coversTool saw`. If both arrows point into North, check the reversal.
+
+![The explanation lists two facts and the subproperty, inverse and property chain axioms](../../../examples/protege/chain.png)
+
+<details>
+<summary>Check the saw, loan and unknown location in the same window</summary>
+
+Close the explanation. Select `saw` and compare the normal and general storage links on the right, then `PowerTool` and `StoredTool` on the left. Select `loanNorth` next. Look for 6 under **Data property assertions** on the loan and `ShortLoan` on that same record. The duration belongs to the loan.
+
+![The normal storage link on the saw leads to keptAt and StoredTool](../../../examples/protege/saw.png)
+
+![loanNorth points to the saw, lasts six hours and is inferred to be a ShortLoan](../../../examples/protege/loan.png)
+
+Finally, select `unlocatedTool`. Only `Tool` appears. The absence of `StoredTool` from the panel cannot prove its negation. Use the probe above to confirm `UNKNOWN`. The interface helps trace the inference. Still export your CSV files as in step three.
+
+</details>
 
 ## Trigger a contradiction and a validation failure separately
 

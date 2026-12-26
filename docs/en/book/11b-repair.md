@@ -24,7 +24,7 @@ Draw a membership arrow and a relationship arrow. Then draw the directions of D 
 java -cp study/robot.jar examples/model-clinic/CheckRepair.java study/repair.ttl
 ~~~
 
-Expect **B, C, E and F** to fail on the starter, with a nonzero exit code. After your repair, run the same command. The overall check and A through G should pass. In Protégé you can also run HermiT on a copy, inspect the inferred hierarchy under `owl:Nothing` and check the drill's inferred types.
+Expect **B, C, E and F** to fail on the starter, with a nonzero exit code. After your repair, run the same command. The overall check and A through G should pass.
 
 ```mermaid
 flowchart TD
@@ -35,6 +35,18 @@ flowchart TD
     d -->|Yes| f["Test both directions of the definition"]
     f --> g["Compare drill and saw"]
 ```
+
+<a name="gui-repair"></a>
+
+## Distinguish an impossible class from an inconsistent ontology in Protégé
+
+1. Follow the [desktop setup](14-protege.md#open) and use **File → Open…** to open the untouched `study/repair.ttl`. The screenshot uses the identical `starter.ttl`. Check for `clinic` at the top, [start HermiT](14-protege.md#reasoner) and check **Show Inferences**.
+2. Open **Entities → Classes**. Just below **Class hierarchy** on the left, use the dropdown on the right edge to switch **Asserted** to **Inferred**. Expand `owl:Thing → owl:Nothing` and click `MobileBench`. If you see only `owl:Thing`, click the triangle to its left.
+3. Compare the two sections at the lower right. **SubClass Of** lists two parents. **Equivalent To** adds an inferred `owl:Nothing`. The parents tell you what registering a bench would require. The inferred row shows that no bench could meet both requirements. The status still says **Reasoner active** because no fact requires a bench to exist yet.
+
+![MobileBench under owl:Nothing in the inferred tree, with Site and Tool as its two parents](../../../examples/protege/bench.png)
+
+In **Entities → Individuals → drill**, record the **Types** and check for `hasTicket job7` on the right. For each repair below, save the copy in your text editor and reopen it with **File → Open…**. If prompted to reuse the current window, choose **No**. Start HermiT in the new window to get fresh results.
 
 ## Replace one block per round and keep the failures
 
@@ -79,6 +91,15 @@ Call the set of ticketed tools T and the set of tools with a ticket C. The origi
 The business definition promises both directions. Change `rdfs:subClassOf` on TicketedTool to `owl:equivalentClass` and keep the entire intersection. Two opposite subclass axioms work too. Compare the [reference solution](../../../examples/model-clinic/solution.ttl) and [checker](../../../examples/model-clinic/CheckRepair.java).
 
 Try adding a TicketedTool assertion just for the drill. F passes while E still fails. Another qualifying tool could still fall outside the class. For the saw, one possible world has an unrecorded ticket and another has none. G checks that neither membership nor its complement follows.
+
+</details>
+
+<details>
+<summary>Compare the same individual after each edit</summary>
+
+After the first repair, `MobileBench` should be back under `Tool` in the inferred tree. The drill still lacks `TicketedTool`. After the second, click `drill` again. This screenshot uses the reference file `solution.ttl`. The original `Tool` and `hasTicket job7` remain, and HermiT infers `TicketedTool`. If you entered it yourself, revisit E. Select `saw` next. Its panel omits that type. Use G to test whether both the claim and its negation remain unproved.
+
+![The repaired drill still has hasTicket job7 and the pale yellow TicketedTool row is inferred](../../../examples/protege/ticket.png)
 
 </details>
 
