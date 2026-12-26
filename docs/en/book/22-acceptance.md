@@ -2,6 +2,8 @@
 
 [简体中文](../../zh-CN/book/22-acceptance.md) · [Learning path](../../../README.md) · [Lab handbook](../../../examples/fulfillment/README.md#english)
 
+Starting with the assignment? Follow the [handbook](../../../examples/fulfillment/README.md#english) through the three checkpoints in Chapters 16–18.
+
 Procurement adds a supplier. One box arrives at East. Customer C42 forbids split deliveries, so SO-1043/10 previously went to review with six qualifying units. Sales asks whether one more box is enough. Answer using your own copy of the data before opening the solutions.
 
 ## Brief
@@ -21,47 +23,91 @@ flowchart LR
     f --> g["Check balances and receipt"]
 ```
 
+## Submit a change assessment first
+
+Extend `stage4/brief.md` before coding. Which of supplier, product, lot and certificate needs a separate identity for this decision? What change would require an OWL edit? Draw a path from the new lot to F7 on your Chapter 17 diagram.
+
+<details>
+<summary>Review the case for adding a class</summary>
+
+The new individuals are FILTER-D and EAST/B15. Existing product links, pack size and release rules answer this question. The supplier's name plays no role yet. Now suppose only a current, unrevoked certificate from an approved issuer counts. Give the certificate its own ID, issuer, covered lot, validity interval and revocation history. A service must evaluate evidence at the decision time before asserting effective release. A plain `CERTIFIED` code loses the expired-certificate counterexample.
+
+</details>
+
+Make sure `stage4/model.ttl` and `stage4/data/wms.csv` are ready. Get `PASS model` and `PASS mapping` with the Chapter 17 and 18 checks. Keep the baseline and two independent versions of the change so you can replay each decision.
+
 ## Round 1 · Watch ingestion stop
 
 ~~~sh
-python examples/fulfillment/supplier.py supplier-lab
-python examples/fulfillment/run.py --data supplier-lab --line SO-1043/10 --draft
+python examples/fulfillment/supplier.py stage4/held --data stage4/data
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/held --line SO-1043/10 --draft --lang en
 ~~~
 
-The [starter generator](../../../examples/fulfillment/supplier.py) creates a new directory with one more warehouse row. Expect the second command to fail. Record the code and lot. Explain why yesterday's product mapping is insufficient. If the directory exists, use a fresh name throughout.
+The [starter generator](../../../examples/fulfillment/supplier.py) creates a new directory with one more warehouse row. Expect the second command to fail. Record the code and lot. Explain why yesterday's product mapping is insufficient. If `stage4/held` exists, resume where you left off. To restart everything, initialize another folder in Chapter 16 and replace `stage4` throughout.
 
 ## Round 2 · Change only the catalog
 
-Open the exercise copy of `catalog.csv` and add one row using the header and brief. Update the catalog count in `manifest.json` too. Leave warehouse status untouched. Predict B15's match, release and counted quantity.
+Open `stage4/held/catalog.csv` and add one row using the header and brief. Update `rows.catalog` in `stage4/held/manifest.json` too. Leave warehouse status untouched. Predict B15's match, release and counted quantity.
 
 ~~~sh
-python examples/fulfillment/run.py --data supplier-lab --line SO-1043/10 --draft --out held-audit
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/held --line SO-1043/10 --draft --out stage4/held-audit --lang en
 ~~~
 
 <details>
 <summary>Check the first two rounds</summary>
 
-The first run should stop with `UNMAPPED_STOCK lot/EAST/B15`. Append `M-D,FILTER-D,F7,BOX,3` to the catalog and change its count to 4. B15 now has matched true but released false. It contributes zero. C42 still needs review. Inspect WMS record 6 and catalog record 4 in `held-audit/trace.json`. If the order already qualifies, check whether release was bypassed.
+The first run should stop with `UNMAPPED_STOCK lot/EAST/B15`. Append `M-D,FILTER-D,F7,BOX,3` to the catalog and change its count to 4. B15 now has matched true but released false. It contributes zero. C42 still needs review. Inspect WMS record 6 and catalog record 4 in `stage4/held-audit/trace.json`. If the order already qualifies, check whether release was bypassed.
 
 </details>
 
 ## Round 3 · Obtain new quality evidence
 
-Keep the previous output. Change B15 in the exercise copy to CERTIFIED at revision 2. Set the manifest batch to `F-0601-0959` and as_of to `2026-06-01T09:59:00Z`. Compare both traces.
+Copy the snapshot containing your completed mapping. Run this command once with a new destination.
 
 ~~~sh
-python examples/fulfillment/run.py --data supplier-lab --line SO-1043/10 --draft --simulate approve --out released-audit
-python examples/fulfillment/test_lab.py Lab.test_supplier_rollout
+python -c "import shutil; shutil.copytree('stage4/held', 'stage4/released')"
 ~~~
 
-The second command replays a reference solution in a temporary directory. It does not grade your directory. Compare your own output from the first command with the acceptance criteria below.
+Edit just two files under `stage4/released/`. Replace the last line of `wms.csv` with `EAST,B15,M-D,CERTIFIED,1,0,2`. In `manifest.json` set `batch` to `F-0601-0959` and `as_of` to `2026-06-01T09:59:00Z`. Keep the counts. Confirm that `stage4/held/wms.csv` still says HOLD.
+
+~~~sh
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/released --line SO-1043/10 --draft --simulate approve --out stage4/released-audit --lang en
+python examples/fulfillment/workshop.py grade stage4
+~~~
+
+The second command checks your actual ontology, baseline, held and released files. It reruns inference, the offline agent and a simulated reservation independently of saved logs. It never calls a language model. If you see `released/wms/6`, check the sixth warehouse record in the released folder. Fix it and rerun `grade` without recreating directories. Keep `stage4/held-audit/trace.json` and `stage4/released-audit/trace.json` to explain the differences.
 
 <details>
 <summary>Expected numbers and a counterexample</summary>
 
+~~~text
+PASS model | P,C released | H held | SKU -> T1
+PASS mapping | 5 WMS rows | East and West B11 separated | sources preserved
+PASS held | REVIEW | 6 | no draft
+PASS released | FULL | 9 | 4+2+2 | B15 left 1 | receipts 1
+~~~
+
 Three East lots now qualify with 4 + 2 + 3 = 9 pieces. Demand is 8 and the shortage is zero. The complete delivery qualifies. Allocate 4, 2 and 2 respectively. After approval B15 has one piece left and the service has one receipt. Allocating nine would confuse supply with demand.
 
-For an extra check change FILTER-D approval to F9 in a copy. Release remains, F7 evidence disappears, availability falls to six and C42 returns to review. A real catalog revision deserves a separate version.
+Run the extra check in two steps. Run the first line, change FILTER-D approval to F9 only in `stage4/other-spec/catalog.csv` and save before running the second line.
+
+~~~sh
+python -c "import shutil; shutil.copytree('stage4/released', 'stage4/other-spec')"
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/other-spec --line SO-1043/10 --draft --out stage4/other-audit --lang en
+~~~
+
+ Release remains, F7 evidence disappears, availability falls to six and C42 returns to review. A real catalog revision deserves a separate version.
+
+</details>
+
+## Design for a different business
+
+A service desk needs a technician with high-voltage qualifications in zone A from 14:00 to 16:00. Alex is qualified but booked at 15:00. Blair is free throughout, but the certificate expires at 15:30. Casey is free and qualified throughout but serves only zone B. Identify entities, keys, source systems, possible inferences, calculations and the final action. Can anyone be dispatched automatically?
+
+<details>
+<summary>A design that survives a change of industry</summary>
+
+Use the ticket and line number for the job, staff ID for the technician, issuer and certificate ID for the credential, and a shift ID with a revision for a schedule record. Tickets own location and time. The credential registry owns skill coverage. Scheduling owns bookings. Following technician → certificate → skill gives evidence of relevant training. Check the whole validity interval, conflicts and territory separately. Each person fails one test. Escalate. Renew Blair's certificate through 17:00 and Blair should qualify. Add a competing booking before approval and the old plan should expire. The agent can inspect evidence and draft a proposal. Scheduling checks revisions before committing. Merely renaming inventory terms while keeping the sum would miss the central role of time intervals.
 
 </details>
 

@@ -6,6 +6,27 @@ At 10:00 on Monday, a maintenance crew calls its industrial parts distributor. L
 
 Your deliverable is an answer a sales representative can verify. Later you will play the inventory service and decide whether the proposal still holds at approval time. The case follows a common parts fulfillment workflow with synthetic records. Run commands from the repository root using the [Stage 3 Python environment](../../../README.md#try-the-lab).
 
+## Start your own project
+
+From GitHub choose **Code → Download ZIP** and extract it, or use an existing clone. Open a terminal in the directory containing both `requirements.txt` and `examples`. Follow the environment link above to install dependencies. Reactivate the virtual environment whenever you open another terminal.
+
+~~~sh
+python --version
+python examples/fulfillment/workshop.py init stage4
+~~~
+
+Expect Python 3.12.x and a `READY` message. All your edits go in `stage4/`. Its `model.ttl` contains three prefixes. The warehouse sent `stock.csv` in an older format. The `data/` folder holds orders, terms, the catalog and a manifest. You will supply the missing warehouse table. Use a UTF-8 plain text editor. If you already started, resume your work. Initialization refuses to overwrite an existing folder.
+
+| Chapter | Deliverable | How to check your understanding |
+| --- | --- | --- |
+| 16 | A business question with acceptance criteria | Predict which number changes with the customer |
+| 17 | Your own OWL file | Explain a proof and why the converse does not follow |
+| 18–19 | An adapter and row-level evidence | Break one row and predict which check stops it |
+| 20–21 | Tool choices and a simulated receipt | Explain why the assistant can propose stock but cannot reserve it itself |
+| 22 | Two supplier snapshots | Check both outcomes against your actual files |
+
+ERP tracks what is owed on each order. CRM supplies customer terms such as permission to split a delivery. WMS tracks physical stock and reservations. The catalog gives each separately managed product a stock keeping unit (SKU). Two SKUs can meet one specification. **Splitting a delivery** lets a customer receive less now. **Opening a box** lets the warehouse pick individual pieces. Each permission comes from a different owner.
+
 ## Work the shift on paper first
 
 East has these four lots. On-hand and reserved quantities share a packaging unit within each row. The warehouse can open boxes and allocate individual pieces. Convert the free balance to pieces before deciding which lots qualify.
@@ -53,12 +74,29 @@ flowchart LR
 
 Let the system responsible for a fact change it. A sales note saying “probably accepts a split” cannot change the CRM term. Route a discrepancy to the contract owner and preserve both sources. Import order should never settle that disagreement.
 
+## Turn a request into an acceptance test
+
+Create `stage4/brief.md`. Write five lines covering who asks and when, the smallest unit of work, required evidence, the last permitted action and conditions that stop the process. Refine “Do we have enough?” until two colleagues can independently reach the same answer.
+
+<details>
+<summary>Compare your scope with this brief</summary>
+
+- At 10:00 UTC East sales asks about SO-1042/10, specification F7. Handle one order line at a time. Count pieces.
+- Require orders, terms, catalog and stock from a common cutoff. Missing terms or expired data stop the answer. Retain a reason for each lot lacking release evidence.
+- Return availability, proposed quantity, remaining demand, lots and sources. Even a full match authorizes only a proposal.
+- Control A changes only the customer to one who forbids split delivery. Control B keeps the customer and places one eligible lot on hold. One tests terms, the other tests stock eligibility.
+- Defer transfers, transit times and arrival promises. They require additional evidence and authority.
+
+If your brief requests just one number, try explaining why it excludes West B11. Add scope and exclusion evidence where the brief falls short.
+
+</details>
+
 ## Use a second customer to challenge the design
 
-The first command prepares a local proposal. The second changes the customer to C42 under the same inventory conditions.
+Use the reference ontology and exports to establish a baseline. Starting in Chapter 17 you will replace them with your own files. The first command prepares a local proposal. The second changes the customer to C42 under the same inventory conditions.
 
 ~~~sh
-python examples/fulfillment/run.py --draft
+python examples/fulfillment/run.py --draft --lang en
 python examples/fulfillment/run.py --line SO-1043/10 --draft --lang en
 ~~~
 

@@ -2,6 +2,8 @@
 
 [简体中文](../../zh-CN/book/21-approval.md) · [Learning path](../../../README.md) · [Lab handbook](../../../examples/fulfillment/README.md#english)
 
+Use the [Chapter 18 baseline](18-integration.md). Each simulation creates a fresh draft. No Ollama service or saved trace is required.
+
 The 09:55 snapshot supports six pieces. At 10:00 sales prepares a draft. At 10:01 another order claims one piece from B12. At 10:02 a supervisor approves the original proposal. The arithmetic on the snapshot still works. Repeating inference over the same data cannot discover the intervening reservation.
 
 ## Separate three moments
@@ -26,9 +28,9 @@ sequenceDiagram
 ## Run three simulations and predict the last two columns
 
 ~~~sh
-python examples/fulfillment/run.py --draft --simulate approve
-python examples/fulfillment/run.py --draft --simulate retry
-python examples/fulfillment/run.py --draft --simulate race
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate approve --out stage4/approve --lang en
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate retry --out stage4/retry --lang en
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate race --out stage4/race --lang en
 ~~~
 
 Each invocation starts an independent in-memory SQLite database. It contains the two eligible balances expressed in pieces. The database disappears on exit. The second invocation performs its retry within that one process.
@@ -40,6 +42,21 @@ Each invocation starts an independent in-memory SQLite database. It contains the
 | Competing reservation before approval | STALE_DRAFT | 4 / 1 | 0 |
 
 Why does the race leave 4 / 1 instead of 4 / 2? The other order committed independently. Rolling back this attempt restores four on B11 and preserves the competing reservation on B12. This is also why the conflict happens on the second lot. Failure on the first lot cannot reveal a partial update left behind.
+
+## Reconcile each change before seeking approval again
+
+Open `stage4/race/trace.json`. `lots` is the evidence at proposal time, `draft` is the request and `simulation.free` is the balance after execution. The table reconstructs revisions in parentheses from the [simulation SQL](../../../examples/fulfillment/ledger.py). The final JSON reports balances, events and receipt count.
+
+| Moment | B11 pieces (revision) | B12 pieces (revision) | Can both approved lines commit? |
+| --- | --- | --- | --- |
+| Draft prepared | 4 (31) | 2 (18) | Both currently qualify |
+| Competing order commits | 4 (31) | 1 (19) | B12 has changed |
+| Our transaction just updated B11 | 0 (32) | 1 (19) | B11 is still uncommitted |
+| B12 fails and our transaction rolls back | 4 (31) | 1 (19) | No receipt for this attempt |
+
+Compare `stage4/retry/trace.json`. Two events produced one receipt. Track event count and committed operations separately. For `STALE_DRAFT` record the line and revisions, refresh and seek approval again. When a timeout leaves the outcome unknown, look up the original request ID first. A new request could reserve twice.
+
+**A subtle unit problem.** B12 arrives in boxes while the transaction counts pieces. After the race, one loose piece remains. A whole-number box field can no longer represent the balance. Ask the WMS for balances in the smallest allocatable unit, or track sealed boxes and loose pieces explicitly. Rounding up to a box promises one extra piece.
 
 ## Read the SQL that decides the outcome
 
