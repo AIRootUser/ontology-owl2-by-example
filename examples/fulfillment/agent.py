@@ -1,6 +1,6 @@
 """A small tool loop. The planner can name a tool, never invent arguments or write stock."""
 import json
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from pipeline import Stop, decide, inspect_lots, inspect_order
@@ -25,11 +25,11 @@ def options(state):
     return ["explain", "draft"] if state["draft_allowed"] else ["explain"]
 
 
-def offline(state):
+def offline(state, *, contract_only=False):
     if "order" not in state:
         return "read_order"
     if "decision" not in state:
-        return "check_stock"
+        return "contract" if contract_only else "check_stock"
     if state["decision"]["outcome"] == "REVIEW":
         return "review"
     return "draft" if state["draft_allowed"] else "explain"
@@ -52,8 +52,12 @@ def ollama(state, model):
         if not isinstance(choice, dict) or set(choice) != {"tool"}:
             raise Stop("INVALID_TOOL_RESPONSE")
         return choice["tool"]
-    except (URLError, TimeoutError, KeyError, TypeError, json.JSONDecodeError) as exc:
-        raise Stop("MODEL_UNAVAILABLE_OR_INVALID") from exc
+    except HTTPError as exc:
+        raise Stop(f"MODEL_HTTP_{exc.code} {model}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise Stop("MODEL_UNAVAILABLE 127.0.0.1:11434") from exc
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise Stop("INVALID_TOOL_RESPONSE") from exc
 
 
 def allocate(lots, amount):
@@ -73,9 +77,11 @@ def run_agent(graph, manifest, key, draft_allowed=False, planner=offline, questi
     state = {"question": question or default,
              "draft_allowed": draft_allowed, "line": key, "batch": manifest["batch"],
              "as_of": manifest["as_of"], "trace": []}
+    rounds = []
     for _ in range(3):
         # Give the planner a copy, never a mutable reference to approved facts.
         tool = planner(json.loads(json.dumps(state)))
+        rounds.append({"allowed": options(state), "selected": tool})
         if tool not in TOOLS or tool in state["trace"]:
             raise Stop("INVALID_OR_REPEATED_TOOL")
         if tool == "read_order" and not state["trace"]:
@@ -85,7 +91,7 @@ def run_agent(graph, manifest, key, draft_allowed=False, planner=offline, questi
             state["decision"] = decide(state["order"], state["lots"])
         elif tool == "contract" and state["trace"] == ["read_order"]:
             state["trace"].append(tool)
-            return state
+            return {**state, "rounds": rounds}
         elif tool in ("explain", "draft", "review") and "decision" in state:
             decision = state["decision"]
             if (tool == "review") != (decision["outcome"] == "REVIEW"):
@@ -95,7 +101,7 @@ def run_agent(graph, manifest, key, draft_allowed=False, planner=offline, questi
                     raise Stop("DRAFT_NOT_AUTHORIZED")
                 state["draft"] = allocate(state["lots"], decision["proposed"])
             state["trace"].append(tool)
-            return state
+            return {**state, "rounds": rounds}
         else:
             raise Stop("TOOL_OUT_OF_SEQUENCE")
         state["trace"].append(tool)

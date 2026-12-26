@@ -4,6 +4,18 @@
 
 ## 简体中文
 
+**想自己做一套？** 先按下方说明装好依赖。以下命令展示每一步的检查入口，两步之间需要完成对应章节的编辑。已有 `stage4/` 时跳过初始化。所有练习只使用可信的本地本体和合成数据。
+
+| 顺序 | 需要做的事 | 在仓库根目录执行 |
+| --- | --- | --- |
+| [16](../../docs/zh-CN/book/16-business.md) | 写业务问题，准备目录 | `python examples/fulfillment/workshop.py init stage4` |
+| [17](../../docs/zh-CN/book/17-design.md) | 在前缀下写类、关系和公理 | `python examples/fulfillment/workshop.py model stage4` |
+| [18](../../docs/zh-CN/book/18-integration.md) | 写转换脚本并生成仓库表 | `python examples/fulfillment/workshop.py mapping stage4` |
+| [19](../../docs/zh-CN/book/19-decision.md)–[21](../../docs/zh-CN/book/21-approval.md) | 用自己的文件决策，按第 20 章选接本地模型 | `python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --lang zh` |
+| [22](../../docs/zh-CN/book/22-acceptance.md) | 保留 held 与 released 两份快照再验收 | `python examples/fulfillment/workshop.py grade stage4` |
+
+**想先跑参考案例？** 下面的短命令使用随书文件。省略 `--model` 或 `--data` 会分别使用随书本体或数据。离线只问合同可用 `--contract`。查看 `trace.json` 中的 `rounds` 可以逐轮核对允许的工具与实际选择。
+
 销售想知道东仓能先为 SO-1042/10 准备多少件 F7 滤芯。读[第 16 章](../../docs/zh-CN/book/16-business.md)先手算，再核对程序。案例只用合成导出文件，默认不联网。用 Python 3.12 按[首页](../../README.zh-CN.md#跑一次实验)安装依赖，在仓库根目录运行。
 
 ~~~sh
@@ -32,6 +44,18 @@ python examples/fulfillment/eval_model.py
 练习入口见[第 22 章](../../docs/zh-CN/book/22-acceptance.md)。请使用合成数据。`--out` 是管理员调试导出，含全批数据和提问文本，请勿提交本地输出。固定仓库、时钟和审批开关用于教学，接入真实系统需替换为受控的身份、数据和交易服务。
 
 ## English
+
+**Build your own version.** Install the dependencies below first. Complete the chapter edits between these checkpoints. Skip initialization if you already have a `stage4/` folder. Use only trusted local ontologies and synthetic data.
+
+| Chapter | Work to complete | Run from the repository root |
+| --- | --- | --- |
+| [16](../../docs/en/book/16-business.md) | Scope the question and initialize a folder | `python examples/fulfillment/workshop.py init stage4` |
+| [17](../../docs/en/book/17-design.md) | Write classes, properties and axioms below the prefixes | `python examples/fulfillment/workshop.py model stage4` |
+| [18](../../docs/en/book/18-integration.md) | Write the adapter and generate the warehouse table | `python examples/fulfillment/workshop.py mapping stage4` |
+| [19](../../docs/en/book/19-decision.md)–[21](../../docs/en/book/21-approval.md) | Make decisions on your files. Optionally connect a local model in Chapter 20 | `python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --lang en` |
+| [22](../../docs/en/book/22-acceptance.md) | Preserve both held and released snapshots for grading | `python examples/fulfillment/workshop.py grade stage4` |
+
+**Try the reference first.** The short commands below use the supplied files. Omitting `--model` or `--data` selects the reference ontology or dataset respectively. Use `--contract` to check terms offline. Inspect `rounds` in `trace.json` to compare allowed tools and selections.
 
 How many F7 filters can East propose for SO-1042/10? Solve [Chapter 16](../../docs/en/book/16-business.md) on paper first. The default path uses synthetic exports and works offline. Follow the [Python 3.12 setup](../../README.md#try-the-lab), then run from the repository root.
 
@@ -68,3 +92,4 @@ Start the assignment in [Chapter 22](../../docs/en/book/22-acceptance.md). Use s
 | 语义与检查 / Semantics | [OWL](model.ttl) · [SHACL](shapes.ttl) · [SPARQL](lots.rq) |
 | 服务 / Services | [Mapping and policy](pipeline.py) · [Agent](agent.py) · [Reservation](ledger.py) · [CLI](run.py) |
 | 验收 / Tests | [Offline](test_lab.py) · [Local model](eval_model.py) · [Supplier exercise](supplier.py) |
+| 作业 / Checkpoints | [Workshop](workshop.py) |

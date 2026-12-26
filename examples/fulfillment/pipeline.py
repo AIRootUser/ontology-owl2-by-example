@@ -8,6 +8,7 @@ from pathlib import Path
 from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, PROV, RDF, SH, URIRef
+from rdflib.plugins.parsers.notation3 import BadSyntax
 
 HERE = Path(__file__).resolve().parent
 F = Namespace("https://example.org/fulfillment#")
@@ -131,8 +132,15 @@ def validate_raw(raw):
         raise Stop("SHACL " + " | ".join(sorted(issues)))
 
 
+def read_model(model):
+    try:
+        return Graph().parse(Path(model), format="turtle")
+    except BadSyntax as exc:
+        raise Stop(f"TURTLE {model} {exc}") from None
+
+
 def expand(raw, model=HERE / "model.ttl"):
-    graph = Graph().parse(model)
+    graph = read_model(model)
     graph += raw
     DeductiveClosure(OWLRL_Semantics).expand(graph)
     return graph

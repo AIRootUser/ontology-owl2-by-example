@@ -7,8 +7,10 @@ from pathlib import Path
 from pipeline import HERE
 
 
-def prepare(folder):
-    shutil.copytree(HERE / "data", folder)
+def prepare(folder, source=HERE / "data"):
+    folder.mkdir(parents=True)
+    for name in ("erp.csv", "crm.csv", "wms.csv", "catalog.csv", "manifest.json"):
+        shutil.copyfile(source / name, folder / name)
     with (folder / "wms.csv").open("a", encoding="utf-8", newline="") as stream:
         stream.write("EAST,B15,M-D,HOLD,1,0,1\n")
     path = folder / "manifest.json"
@@ -21,8 +23,9 @@ def prepare(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="new directory to create")
+    parser.add_argument("--data", type=Path, default=HERE / "data", help="starting snapshot")
     args = parser.parse_args()
     if args.folder.exists():
         parser.error("choose a new directory")
-    prepare(args.folder)
+    prepare(args.folder, args.data)
     print(f"Prepared {args.folder}. Resolve M-D before expecting a proposal.")

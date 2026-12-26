@@ -1,5 +1,6 @@
 """Regression tests for the enterprise lab. No model server or network required."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,7 @@ from agent import ollama, run_agent
 from ledger import simulate
 from pipeline import F, HERE, Stop, expand, ingest, inspect_lots, inspect_order, iri, validate_raw
 from supplier import prepare
+from workshop import check_mapping, check_model, grade, init
 
 KEY = "SO-1042/10"
 
@@ -176,6 +178,87 @@ class Lab(unittest.TestCase):
                 self.assertIn(match, proofs)
                 state = json.loads((dest / "trace.json").read_text(encoding="utf-8"))
                 self.assertEqual(state["trace"], ["read_order", "check_stock", "draft"])
+                self.assertEqual(state["rounds"][-1], {"allowed": ["explain", "draft"], "selected": "draft"})
+
+    def test_workshop_model(self):
+        books = HERE.parents[1] / "docs"
+        for chapter, syntax in [("17-design", "turtle"), ("18-integration", "python")]:
+            def snippets(lang):
+                lesson = (books / lang / "book" / (chapter + ".md")).read_text(encoding="utf-8")
+                return re.findall(r"~~~" + syntax + r"\n(.*?)\n~~~", lesson, re.S)
+            self.assertEqual(snippets("en"), snippets("zh-CN"))
+            if syntax == "turtle":
+                declarations, rules = snippets("en")
+            else:
+                adapter, = snippets("en")
+                compile(adapter, "import_stock.py", "exec")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "project"
+            init(folder)
+            path = folder / "model.ttl"
+            with self.assertRaises(FileExistsError):
+                init(folder)
+            text = path.read_text(encoding="utf-8") + declarations + "\n"
+            path.write_text(text, encoding="utf-8")
+            state = run_agent(expand(self.raw, path), self.manifest, KEY)
+            self.assertEqual(state["decision"]["available"], 0)
+            text += rules + "\n"
+            path.write_text(text, encoding="utf-8")
+            check_model(path)
+            self.assertEqual(run_agent(expand(self.raw, path), self.manifest, KEY)["decision"]["available"], 6)
+            path.write_text(text.replace("f:hasSKU f:approvedFor", "f:approvedFor f:hasSKU"), encoding="utf-8")
+            with self.assertRaisesRegex(Stop, "matchesSpec"):
+                check_model(path)
+            path.write_text(text + "f:Released owl:equivalentClass f:Certified .", encoding="utf-8")
+            with self.assertRaisesRegex(Stop, "qa=P Certified"):
+                check_model(path)
+
+    def test_workshop_contract_and_scope(self):
+        cli = [sys.executable, str(HERE / "run.py")]
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "contract"
+            cmd = cli + ["--contract", "--model", str(HERE / "model.ttl"), "--out", str(dest)]
+            subprocess.run(cmd, capture_output=True, check=True)
+            state = json.loads((dest / "trace.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["trace"], ["read_order", "contract"])
+            self.assertNotIn("lots", state)
+            self.assertIn("OUTPUT_EXISTS", subprocess.run(cmd, capture_output=True, text=True).stderr)
+            self.assertNotEqual(subprocess.run(cmd + ["--draft"], capture_output=True).returncode, 0)
+        from run import main
+        with patch.object(sys, "argv", ["run.py", "--line", "SO-1042/20", "--ollama", "dummy"]), \
+                patch("run.ollama") as model:
+            with self.assertRaisesRegex(SystemExit, "NOT_IN_SCOPE"):
+                main()
+            model.assert_not_called()
+
+    def test_workshop_grades_actual_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "project"
+            init(folder)
+            shutil.copyfile(HERE / "model.ttl", folder / "model.ttl")
+            data = folder / "data"
+            wms = data / "wms.csv"
+            baseline = (HERE / "data/wms.csv").read_text(encoding="utf-8")
+            wms.write_text(baseline.replace("7,3,31", "7,2,31"), encoding="utf-8")
+            with self.assertRaisesRegex(Stop, "MAPPING"):
+                check_mapping(data)
+            wms.write_text(baseline, encoding="utf-8")
+            for name, minute in [("held", "58"), ("released", "59")]:
+                target = folder / name
+                prepare(target, data)
+                with (target / "catalog.csv").open("a", encoding="utf-8") as out:
+                    out.write("M-D,FILTER-D,F7,BOX,3\n")
+                path = target / "manifest.json"
+                manifest = json.loads(path.read_text(encoding="utf-8"))
+                manifest["rows"]["catalog"] = 4
+                manifest.update(batch="F-0601-09" + minute, as_of=f"2026-06-01T09:{minute}:00Z")
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(Stop, "released/wms/6"):
+                grade(folder)
+            released = folder / "released/wms.csv"
+            text = released.read_text(encoding="utf-8").replace("M-D,HOLD,1,0,1", "M-D,CERTIFIED,1,0,2")
+            released.write_text(text, encoding="utf-8")
+            grade(folder)
 
     def test_supplier_rollout(self):
         with tempfile.TemporaryDirectory() as tmp:
