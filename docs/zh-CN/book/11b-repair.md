@@ -24,7 +24,7 @@
 java -cp study/robot.jar examples/model-clinic/CheckRepair.java study/repair.ttl
 ~~~
 
-初始文件应报告 **B、C、E、F** 失败，进程返回非零。修复后重跑同一命令，整体检查与 A 至 G 应全部通过。也可以用 Protégé 加载副本，启动 HermiT，查看推理类层级中的 `owl:Nothing` 和电钻的推理类型。
+初始文件应报告 **B、C、E、F** 失败，进程返回非零。修复后重跑同一命令，整体检查与 A 至 G 应全部通过。
 
 ```mermaid
 flowchart TD
@@ -35,6 +35,18 @@ flowchart TD
     d -->|能| f["分别测试定义的两个方向"]
     f --> g["对照电钻与锯"]
 ```
+
+<a name="gui-repair"></a>
+
+## 用 Protégé 区分“这个类必须为空”和“本体不一致”
+
+1. 按[桌面版图解](14-protege.md#open)安装，用 **File → Open…** 打开尚未修改的 `study/repair.ttl`。截图用的是内容相同的 `starter.ttl`。确认上方是 `clinic`，按[启动步骤](14-protege.md#reasoner)运行 HermiT 并勾选 **Show Inferences**。
+2. 进 **Entities → Classes**。在左侧 **Class hierarchy** 标题下方靠右的位置，把 **Asserted** 换成 **Inferred**，展开 `owl:Thing → owl:Nothing`，点 `MobileBench`。只看到 `owl:Thing` 时，点名字左边的小三角。
+3. 对照右下角。**SubClass Of** 有两个父类，**Equivalent To** 里多出推理得到的 `owl:Nothing`。前者告诉你登记一台工作台要满足哪些要求，后者告诉你这些要求无法同时满足。底栏仍是 **Reasoner active**，因为还没有任何事实要求存在一台工作台。
+
+![推理类树中 MobileBench 位于 owl:Nothing 下，右侧显示 Site 和 Tool 两个父类](../../../examples/protege/bench.png)
+
+在 **Entities → Individuals → drill** 记下 **Types**，顺便确认右边是 `hasTicket job7`。做下面两轮修改时，用文本编辑器保存副本，每轮用 **File → Open…** 重新打开，问是否复用当前窗口时选 **No**。在新窗口启动 HermiT，避免读到旧结果。
 
 ## 每轮只替换一段，保留失败证据
 
@@ -79,6 +91,15 @@ flowchart TD
 业务人员承诺两个方向都成立。把 TicketedTool 的 `rdfs:subClassOf` 改为 `owl:equivalentClass`，保留整个交集。也可以用两条方向相反的子类公理。对照[参考模型](../../../examples/model-clinic/solution.ttl)和[检查器](../../../examples/model-clinic/CheckRepair.java)。
 
 试试只给电钻手填 TicketedTool。F 会通过，E 仍失败，因为另一件符合条件的工具可以留在类外。再比较锯的两种解释，一种有尚未记录的维修单，另一种确实没有。没有更多事实时两种解释都成立，G 同时检查正反两边均无法推出。
+
+</details>
+
+<details>
+<summary>用同一个个体复核两次修改</summary>
+
+第一轮后，推理树中 `MobileBench` 应回到 `Tool` 下，电钻仍缺少 `TicketedTool`。第二轮后，再点 `drill`。下图使用参考文件 `solution.ttl`。原有的 `Tool` 和 `hasTicket job7` 没变，新增的推理类型是 `TicketedTool`。若它是你手填的，回头查 E。再点 `saw`，面板没有列出该类型，正反两面是否都推不出仍要看 G。
+
+![参考解中电钻保留 hasTicket job7，浅黄色的 TicketedTool 来自推理](../../../examples/protege/ticket.png)
 
 </details>
 

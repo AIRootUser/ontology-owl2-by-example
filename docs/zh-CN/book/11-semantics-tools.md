@@ -52,7 +52,7 @@ flowchart LR
 
 | 你要解决的问题 | 工具与验收方式 |
 | --- | --- |
-| 查看某个类的定义和个体类型 | 用 Protégé 打开 [完整案例](../../../examples/owl2/library.ttl)，比较显式类型与推理类型 |
+| 查看某个类的定义和个体类型 | 第一次用 Protégé，先跟[小模型图解](14-protege.md#gui)走到“查实例”。再单独打开本章的[完整案例](../../../examples/owl2/library.ttl)，在同一窗口比较 `drill` 启动 HermiT 前后的类型 |
 | 判断模型是否属于某 Profile | 用 OWLAPI 的 Profile 检查或 ROBOT `validate-profile`，读取违规公理 |
 | 分类、检查一致性或验证具体蕴涵 | 用支持所需构造的推理机，例如 HermiT。对照[实测案例](../../../examples/owl2/README.md) |
 | 在 RDF 图里找匹配行 | 用 SPARQL，并明确查询的是原图、推理后的图还是支持蕴涵的查询服务 |

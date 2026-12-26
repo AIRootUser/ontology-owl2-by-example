@@ -8,7 +8,7 @@
 
 ## 第一步　确认材料与环境
 
-使用 [OWL 2 DL 案例](../../../examples/owl2/library.ttl)。不要混入西区练习副本。先按[第 14 章的命令行路线](14-protege.md#cli)准备 JDK 17 和 ROBOT，再激活[第 12 章的 Python 环境](12-capstone.md)。在 Protégé 复核时直接打开完整文件。
+使用 [OWL 2 DL 案例](../../../examples/owl2/library.ttl)。不要混入西区练习副本。先按[第 14 章的命令行路线](14-protege.md#cli)准备 JDK 17 和 ROBOT，再激活[第 12 章的 Python 环境](12-capstone.md)。想用 Protégé 对照，请先完成第三步的事实录入，再看[图形界面复核](#gui-north)。
 
 ```mermaid
 flowchart LR
@@ -81,6 +81,33 @@ java -cp study/robot.jar examples/Probe.java study/north.ttl unlocatedTool a Sto
 ~~~
 
 `VALUES` 只列出要检查的两对候选。最后的 `?item a ?type` 才逐对向图取证。删掉这一行，两对会无条件返回，原图上也会冒出假阳性。第 4 问用第二行直接复核原文件中的 `unlocatedTool`，应得到 UNKNOWN。
+
+<a name="gui-north"></a>
+
+### 用 Protégé 追查电锯为什么归阿米娜负责
+
+在引入第二个常设点之前，用 **File → Open…** 打开已经追加北区事实的 **`study/north.ttl`**。标题栏中的本体名仍是 `library`，看路径末尾的文件名。原版 `library.ttl` 没有北区事实，导出的 `north-inferred.ttl` 又已经写入了结论。按[第 14 章](14-protege.md#gui)切到短名显示，启动 HermiT 并勾选 **Show Inferences**。
+
+进 **Entities → Individuals**，点 `amina`。右下方有两条不同来历的关系。你只填了 `managesSite northSite`，推理机补出了 `coversTool saw`。这也解释了为什么在原始文件中直接匹配第二条关系会得到零行。
+
+![amina 的原始管理关系和推理出的 coversTool saw 同时显示](../../../examples/protege/amina.png)
+
+点 **coversTool saw** 那行的 **?**。把解释窗口中的五行按箭头顺序重排一遍。先从 `saw normallyKeptAt northSite` 出发，用子属性公理得到 `saw keptAt northSite`。用逆属性把方向翻过来，得到 `northSite stores saw`。这时才能从 `amina managesSite northSite` 接着往前走，经由属性链得到 `amina coversTool saw`。若只看见两个箭头都指向北区，先检查这一步翻转。
+
+![推理解释列出两条事实、子属性、逆属性和属性链公理](../../../examples/protege/chain.png)
+
+<details>
+<summary>继续在同一窗口复核电锯、借用单和未知地点</summary>
+
+关闭解释框。点 `saw`，比较右边的常设关系和一般关系，以及左边的 `PowerTool` 和 `StoredTool`。再点 `loanNorth`，确认数字 6 在借用单的 **Data property assertions** 下，`ShortLoan` 也出现在借用单上。不要在电锯上找借用时长。
+
+![电锯从常设存放点推得 keptAt 和 StoredTool](../../../examples/protege/saw.png)
+
+![loanNorth 指向电锯，时长 6 小时，推理类型是 ShortLoan](../../../examples/protege/loan.png)
+
+最后点 `unlocatedTool`。这里只列出 `Tool`，没有列出 `StoredTool`。面板留白不能证明否定，回到上面的探针核对 `UNKNOWN`。界面可以帮你定位推导，提交用的 CSV 仍须按第三步导出。
+
+</details>
 
 ## 第四步　分别制造一个逻辑冲突和一次校验失败
 
