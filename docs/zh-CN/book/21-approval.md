@@ -2,6 +2,8 @@
 
 [English](../../en/book/21-approval.md) · [学习路线](../../../README.zh-CN.md) · [案例运行手册](../../../examples/fulfillment/README.md#简体中文)
 
+使用[第 18 章](18-integration.md)的基础数据。这里重新生成待审批草案，不需要启动 Ollama，也不读取上一章导出的日志。
+
 09:55 的库存快照支持先备 6 件。10:00 销售生成草案。10:01 另一笔订单先占了 B12 的一件货。10:02 主管打开草案点同意。旧的算式仍然算得通，仓库却已经不能照单执行。让推理机多跑一次同一份快照，也不会知道刚发生的占用。
 
 ## 把动作分成三个时点
@@ -26,9 +28,9 @@ sequenceDiagram
 ## 跑三次，先预测最后两列
 
 ~~~sh
-python examples/fulfillment/run.py --draft --simulate approve
-python examples/fulfillment/run.py --draft --simulate retry
-python examples/fulfillment/run.py --draft --simulate race
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate approve --out stage4/approve --lang zh
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate retry --out stage4/retry --lang zh
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --simulate race --out stage4/race --lang zh
 ~~~
 
 每条命令启动独立的内存 SQLite 数据库，初始可用量按件存放，只装入本订单合格的两个批次。退出后数据库消失。重试发生在第二条命令内部。
@@ -40,6 +42,21 @@ python examples/fulfillment/run.py --draft --simulate race
 | 批准前发生争抢 | STALE_DRAFT | 4 / 1 | 0 |
 
 为什么争抢后不是 4 / 2？另一笔订单已经独立提交。回滚只撤销这次尝试，所以 B11 恢复到 4，B12 保留他人占用后的 1。这也是为什么实验把冲突安排在第二个批次。若只测第一个就失败，根本检验不到部分成功能否撤销。
+
+## 逐笔对账，定位哪一行需要重新审批
+
+打开 `stage4/race/trace.json`。`lots` 是建议时的证据，`draft` 是本次申请，`simulation.free` 是这次执行结束时的余额。下面把[模拟程序](../../../examples/fulfillment/ledger.py)内部的版本变化也补出来，括号里为版本。版本变化由 SQL 推得，最终 JSON 只导出余额、事件和回执数。
+
+| 时点 | B11 件数（版本） | B12 件数（版本） | 主管批准的两行还能一起提交吗 |
+| --- | --- | --- | --- |
+| 草案生成 | 4（31） | 2（18） | 两行都暂时满足 |
+| 另一单提交 | 4（31） | 1（19） | B12 已失效 |
+| 本次事务刚改完 B11 | 0（32） | 1（19） | B11 的修改尚未提交 |
+| B12 条件不满足，整笔回滚 | 4（31） | 1（19） | 本次没有预留回执 |
+
+再打开 `stage4/retry/trace.json`。虽然有两个事件，`receipts` 只有 1。把“事件数”和“提交次数”写成两个指标。若看到 `STALE_DRAFT`，记录订单行和批次版本，重新取数并重走授权。若超时而结果未知，先用原请求号查回执。把未知结果当成失败重新发一个新请求，可能重复占货。
+
+**一个容易漏掉的单位问题。** B12 的快照按箱，事务按件。争抢后只剩一件，按原始的整数箱字段已经表达不了。正式接入要让 WMS 提供最小可分配单位的余额，或显式记录整箱和散件。把一件向上凑成一箱会多承诺一件。
 
 ## 读懂一条决定成败的 SQL
 

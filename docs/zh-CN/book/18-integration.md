@@ -2,6 +2,8 @@
 
 [English](../../en/book/18-integration.md) · [学习路线](../../../README.zh-CN.md) · [案例运行手册](../../../examples/fulfillment/README.md#简体中文)
 
+需要[第 16 章](16-business.md)生成的旧仓库表和[第 17 章](17-design.md)通过检查的本体。
+
 销售对建议里的两件替代货有疑问。仓库明明只剩一箱，为什么系统说两件？这一章从结果倒查到两份导出文件。你会发现，能读出一个数和能解释这个数，依赖的材料很不一样。
 
 ## 第一步　确认这四张表能不能放在一起
@@ -16,6 +18,48 @@
 | [WMS](../../../examples/fulfillment/data/wms.csv) 每仓每批一条余额 | warehouse + lot 标识余额，wms_code 查商品 | 未知物料或质量码停止，不默默跳过 |
 
 这个数据集允许同一个订单号出现两次，因为行号不同。它也允许 B11 出现两次，因为仓库不同。相反，同仓同批出现两条余额就必须先查明原因。若来源实际按库位切分，需要先核实库位是否互斥、预留是批次级还是库位级。直接相加可能重复扣掉共享的预留。
+
+## 亲手接一次旧仓库表
+
+打开 `stage4/stock.csv`。旧系统第二条记录是 `E,B12,M-B,C,1,2,18`。请仓库确认列义后，先在纸上把它改成标准格式。注意旧表先写已预留，后写在手。若你只换表头，程序会读成“在手一箱，已经预留两箱”。
+
+| 标准字段 | 旧列与转换依据 | B12 应填 |
+| --- | --- | --- |
+| warehouse、lot | site 用 E、W 区分东、西仓，serial 在仓内唯一 | EAST、B12 |
+| wms_code | material 保留仓库码，交给商品目录解释 | M-B |
+| status | qa 的 P 为厂内验收，C 为认证放行，H 为隔离 | CERTIFIED |
+| on_hand、reserved | physical 和 allocated 都按仓库包装单位 | 2、1 |
+| version | rev 是余额版本，每次业务变更递增 | 18 |
+
+在 `stage4/` 新建 `import_stock.py`，保存下面的程序。可以先遮住 `rows.append`，按表格自己排好七列再对照。第一段让 `DictReader` 用列名读值，通过两个字典翻译编码。第二段按约定顺序生成仓库表。重新运行只会重写 `stage4/data/wms.csv`，请保留原始 `stock.csv`。不要将真实客户数据放进练习目录。
+
+~~~python
+import csv
+from pathlib import Path
+
+home = Path(__file__).resolve().parent
+sites = {"E": "EAST", "W": "WEST"}
+quality = {"P": "INSPECTED", "C": "CERTIFIED", "H": "HOLD"}
+rows = []
+with (home / "stock.csv").open(encoding="utf-8-sig", newline="") as source:
+    for r in csv.DictReader(source):
+        rows.append([sites[r["site"]], r["serial"], r["material"], quality[r["qa"]],
+                     r["physical"], r["allocated"], r["rev"]])
+
+with (home / "data" / "wms.csv").open("w", encoding="utf-8", newline="") as target:
+    writer = csv.writer(target)
+    writer.writerow(["warehouse", "lot", "wms_code", "status", "on_hand", "reserved", "version"])
+    writer.writerows(rows)
+~~~
+
+~~~sh
+python stage4/import_stock.py
+python examples/fulfillment/workshop.py mapping stage4
+~~~
+
+第一条成功时没有输出。第二条应显示 `PASS mapping`。它把你的文件实际导入成图，逐条比对这次练习约定的事实与来源。请保持原始行序。若出现 `KeyError`，查原表列名和代码字典。仓库新增状态 U 时，先问质检它能否放行，不能把未知状态默认成 P。若行数相同却遇到 `MAPPING`，看 `missing` 和 `unexpected` 的主语、属性与值，定位哪一列读错了。
+
+**为什么检查完还保留西仓？** 这次导入交付完整的仓库快照，必须能解释五行。订单查询的权限范围只有东仓。提前删掉西仓会破坏清单，也就无法测试同名批号是否混在一起。
 
 ## 第二步　跟着 B12 穿过映射
 
@@ -38,13 +82,28 @@ flowchart LR
     p --> n
 ```
 
-运行以下命令。输出目录必须是新目录，避免覆盖上一份证据。默认不写文件。
+现在跟进 [pipeline.py](../../../examples/fulfillment/pipeline.py) 的 `ingest`。它先读 CRM 和目录，建立 `M-B → FILTER-B` 的对照。读 ERP 时让订单行指向客户和所需规格。读 WMS 时用 `(warehouse, lot)` 生成余额地址，把仓库码换成商品地址。下面把四张表各摘几项，按第 17 章的 `f:` 前缀阅读。无需粘进模型文件。
 
-~~~sh
-python examples/fulfillment/run.py --draft --out audit-1042
+~~~turtle
+<https://example.org/demo/lot/EAST/B12> a f:StockLot, f:Certified ;
+    f:hasSKU <https://example.org/demo/sku/FILTER-B> ;
+    f:onHand 2 ; f:reserved 1 ; f:revision 18 .
+<https://example.org/demo/sku/FILTER-B> f:packSize 2 ;
+    f:approvedFor <https://example.org/demo/spec/F7> .
+<https://example.org/demo/line/SO-1042/10> f:requiresSpec <https://example.org/demo/spec/F7> ;
+    f:forCustomer <https://example.org/demo/customer/C17> .
+<https://example.org/demo/customer/C17> f:partialAllowed true .
 ~~~
 
-依次查看三个文件。用编辑器搜索 IRI 的末尾即可，三元组排列顺序不影响结果。
+沿着两个完全相同的 `spec/F7` 地址，就能从需求找到商品。订单与批次还必须共用 `warehouse/EAST`。数字 2 在一个节点表示箱数，在另一个节点表示每箱件数，不能导入时先乘一次，再让查询端乘一次。`C17,true` 则要读成布尔值，文本 `"false"` 在 Python 中是非空字符串，直接当条件会误放行。
+
+运行下面的命令。`--data` 指向含四张标准表和清单的目录，`--model` 指向本体，`--out` 写到新目录。遇到 `OUTPUT_EXISTS` 时把末尾目录改为 `audit-1042-v2` 并查看对应的新目录。
+
+~~~sh
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --draft --out stage4/audit-1042 --lang zh
+~~~
+
+打开 `stage4/audit-1042/`，依次查看三个文件。用编辑器搜索 IRI 的末尾即可，三元组排列顺序不影响结果。
 
 1. `raw.ttl` 的 `lot/EAST/B12` 指向 `sku/FILTER-B`。余额节点通过 `prov:wasDerivedFrom` 指向 `source/F-0601-0955/WMS/2`，商品节点指向 `source/F-0601-0955/CATALOG/2`。这里从 1 开始数数据记录，不含表头。
 2. `proofs.ttl` 只导出本例关注的放行与规格匹配结论。核对 B12 的两条新事实，再回到[本体](../../../examples/fulfillment/model.ttl)找出让它们成立的公理。文件保存结论，没有保存完整推导树。
@@ -55,7 +114,7 @@ python examples/fulfillment/run.py --draft --out audit-1042
 ## 第三步　故意让证据过期
 
 ~~~sh
-python examples/fulfillment/run.py --now 2026-06-01T10:10:01Z
+python examples/fulfillment/run.py --model stage4/model.ttl --data stage4/data --now 2026-06-01T10:10:01Z --lang zh
 ~~~
 
 这条命令预期以非零状态停止并显示 `STALE_OR_FUTURE`。同一批次在 10:10:00 恰好 15 分钟，仍可进入流程。超时一秒，程序既不回答零库存，也不回退到上一次的草案。先获取新批次。
