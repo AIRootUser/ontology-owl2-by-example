@@ -39,6 +39,14 @@ def check_edition(lang, other, home):
     toc = re.findall(r'^\| \[[^\]]+\]\(docs/[^/]+/book/([0-9][^#)]+\.md)\)', route, re.M)
     if not lessons or [p.name for p in lessons] != toc:
         raise ValueError(f"{home} should list each lesson in reading order")
+    stages = re.split(r"^## (?:Stage [1-4]|第[一二三四]阶段) · ", route, flags=re.M)[1:]
+    boundaries = [(1, 5), (6, 11), (12, 15), (16, 22)]
+    if len(stages) != len(boundaries):
+        raise ValueError(f"Expected four learning stages in {home}")
+    for section, (first, last) in zip(stages, boundaries):
+        expected = [name for name in toc if first <= int(name[:2]) <= last]
+        if any(f"/book/{name})" not in section for name in expected):
+            raise ValueError(f"Check the grouping of chapters {first}–{last} in {home}")
     for i, path in enumerate(lessons):
         text = read(path)
         if "```mermaid" not in text or "<details>" not in text or text.count("<details>") != text.count("</details>"):
@@ -60,7 +68,7 @@ def check_edition(lang, other, home):
     if f"../../{other}/book/field-guide.md" not in guide:
         raise ValueError(f"Missing language switch in the {lang} source guide")
     return {path.name: (re.findall(r'<a name="([^"]+)"', read(path)),
-                        re.findall(r'~~~(?:sparql|turtle|sh)\n(.*?)\n~~~', read(path), re.S))
+                        re.findall(r'~~~(?:sparql|turtle|sh|sql|json|text)\n(.*?)\n~~~', read(path), re.S))
             for path in sorted(folder.glob("*.md"))}, re.findall(r'\]\(([^)]+)\)', "\n".join(rows)), sources
 
 
