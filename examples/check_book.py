@@ -32,6 +32,16 @@ def check_links():
     return count
 
 
+def check_protege_files():
+    lab = ROOT / "examples" / "tool-library"
+    desktop = ROOT / "examples" / "protege"
+    combined = read(lab / "ontology.ttl") + "\n" + read(lab / "data.ttl")
+    if read(desktop / "tool-library.ttl") != combined:
+        raise ValueError("Rebuild the Protégé exercise from ontology.ttl and data.ttl")
+    if read(desktop / "conflict.ttl") != combined + "\nlib:ladder lib:keptAt lib:drill .\n":
+        raise ValueError("The Protégé conflict exercise should add only ladder keptAt drill")
+
+
 def shared_examples(path, lang):
     text = read(path)
     # Localize the display only. Compare the rest of every command byte for byte.
@@ -45,6 +55,7 @@ def shared_examples(path, lang):
 
     text = re.sub(r"^python examples/fulfillment/run\.py .+$", canonical, text, flags=re.M)
     return (re.findall(r'<a name="([^"]+)"', text),
+            re.findall(r'!\[[^\]]*\]\(([^)]+)\)', text),
             re.findall(r'~~~(?:sparql|turtle|sh|sql|json|text|python)\n(.*?)\n~~~', text, re.S))
 
 
@@ -89,11 +100,12 @@ def check_edition(lang, other, home):
 
 if __name__ == "__main__":
     links = check_links()
+    check_protege_files()
     en, en_map, en_sources = check_edition("en", "zh-CN", "README.md")
     zh, zh_map, zh_sources = check_edition("zh-CN", "en", "README.zh-CN.md")
     for name in en.keys() | zh.keys():
         if en.get(name) != zh.get(name):
-            raise ValueError(f"Compare language editions of {name}: anchors or shared code differ")
+            raise ValueError(f"Compare language editions of {name}: anchors, images or shared code differ")
     if en_map != zh_map:
         raise ValueError("Primer links or topic anchors differ across languages")
     if en_sources != zh_sources:
