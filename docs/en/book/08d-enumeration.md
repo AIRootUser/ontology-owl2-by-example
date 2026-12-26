@@ -45,6 +45,22 @@ It must denote underRepair. The last exclusion leaves no possible member, contra
 
 </details>
 
+## Eliminate candidates one line at a time
+
+Append **one line at a time** to `study/library.ttl`. Save and run the same command after each line.
+
+~~~turtle
+lib:awaitingInspection a owl:NamedIndividual, lib:InventoryState .
+lib:awaitingInspection owl:differentFrom lib:onShelf, lib:checkedOut .
+lib:awaitingInspection owl:differentFrom lib:underRepair .
+~~~
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl awaitingInspection same underRepair
+~~~
+
+Expect UNKNOWN, YES, INCONSISTENT in that order. An immediate failure can mean you pasted all three lines. If the second answer stays unknown, check that you asserted `differentFrom` instead of just giving the state a new name. Undo the three lines. To introduce a genuinely distinct fourth state, edit the original list and update `AllDifferent`. Appending a longer equivalent enumeration would keep both definitions active, leaving the old three-candidate limit in force.
+
 [Primer §5.4](https://www.w3.org/TR/owl2-primer/#Enumeration_of_Individuals)
 
 ---

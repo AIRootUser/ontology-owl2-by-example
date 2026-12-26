@@ -48,6 +48,21 @@ The added relation forces the drill to be a Site while it is already a Tool. The
 
 Use the [setup and commands](../../../examples/owl2/README.md#english) to prepare JDK 17 and ROBOT, then run `CheckLibrary.java`. The program checks the DL profile and uses a separate in-memory copy for the conflict. Locate `Classified by a definition` and `Two known distinct sites`.
 
+### Isolate the evidence for a conflict
+
+Use [Chapter 7's JDK and jar](07-core-owl.md#probe). The first line reads the repository original. The second reads your copy. The first line ends with PASS when the in-memory counterexample succeeds. On a clean copy the second line gives YES.
+
+~~~sh
+java -cp study/robot.jar examples/owl2/CheckLibrary.java examples/owl2/library.ttl
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a StoredTool
+~~~
+
+1. Append `lib:drill lib:normallyKeptAt lib:westSite .` to `study/library.ttl` and repeat only the second command. Expect INCONSISTENT. Set aside previous type results.
+2. Keep the new statement and replace only its `normallyKeptAt` with the superproperty `keptAt`. Rerun for YES. The general storage relation permits multiple sites. Only the normal storage relation has the upper bound. Both sites remain, while the meaning of the link changes.
+3. Remove the added line and run the second command again. Record the two normal-site facts, functionality and evidence that the sites cannot coincide. Chapter 9 showed a second proof of difference through adjacency.
+
+Use the same method for route A. Reopen the restored temporary file and start the reasoner, then reintroduce only the offending edge. If nothing changes, verify the edited file is open, the reasoner has recomputed and you are looking at inferred types separately from asserted types.
+
 <a name="task-14-b"></a>
 
 **Try it · 14-B**　Why does a second normal site cause a conflict? Would functionality and the two links alone conflict without explicit difference?

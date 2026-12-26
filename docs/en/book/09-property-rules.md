@@ -73,6 +73,20 @@ With the explicit difference the ontology is inconsistent. With just the functio
 
 **Check your reasoning.** Locate `jo`, `drill` and `drillFromRepair` in the [data](../../../examples/owl2/library.ttl). Follow the [lab](../../../examples/owl2/README.md#english) and match the `Property chain`, `Keys use both fields` and `Two known distinct sites` checks in [CheckLibrary.java](../../../examples/owl2/CheckLibrary.java).
 
+## Why does a repair record with no storage link appear?
+
+Run three questions on the original `study/library.ttl`. Trace management and storage through the same site. Then try the other name for the item.
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl jo coversTool drill
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill same drillFromRepair
+java -cp study/robot.jar examples/Probe.java study/library.ttl jo coversTool drillFromRepair
+~~~
+
+All three answers are YES. The first depends on a shared site. The second uses the Asset key. The third composes the proofs because the same item is covered under its repair identifier too. Change the issuer from `"east"` to `"north"` **only in the drillFromRepair block**. Now expect YES, UNKNOWN, UNKNOWN. Losing the shared value removes one proof. Different issuers alone cannot prove different objects. Restore the value.
+
+Check another path independently. The file asserts `eastSite adjacentTo westSite` and makes adjacency irreflexive. Even if you delete the sites' `differentFrom`, merging the sites would make one adjacent to itself. Adding a second normal site still causes a conflict. To isolate functionality, set aside the adjacency fact too and check the punctuation on the preceding line.
+
 [Primer §6.1](https://www.w3.org/TR/owl2-primer/#Property_Characteristics) · [Primer §6.2](https://www.w3.org/TR/owl2-primer/#Property_Chains) · [Primer §6.3](https://www.w3.org/TR/owl2-primer/#Keys) · [OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)
 
 ---

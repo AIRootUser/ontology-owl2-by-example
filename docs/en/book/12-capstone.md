@@ -43,6 +43,24 @@ First, 0 rows. The recorded graph lacks the inverse links and required types. Af
 
 </details>
 
+## Trace one answer back to four files
+
+Run both lines at the repository root. The first is repeatable and preserves edits. If you have previously modified `study/west`, rename that folder as a backup first. Match the original output on the second line before proceeding.
+
+~~~sh
+python examples/practice.py init
+python study/west/run.py --check
+~~~
+
+| Question | File in `study/west/` | Trace drill T-101 |
+| --- | --- | --- |
+| Who put the drill at East? | `data.ttl` | Find keptAt, no stores |
+| Where did the reverse edge and type come from? | `ontology.ttl` | Find inverseOf and StoredTool's equivalentClass |
+| What makes the item appear? | `find-tools.rq` | Match stores, type and code on one item |
+| Who flags a missing code? | `shapes.ttl` | Follow targetClass to minCount on assetCode |
+
+Now read `run.py`. It loads the data and ontology, runs the same query twice and expands the graph in memory between runs. It reloads the raw graph for validation and builds another copy including `data-invalid.ttl`. This explains why you cannot find inferred triples on disk after the run or the sander in `data.ttl`. Add the input graph to each entry in your notes.
+
 ### If your output differs
 
 - For missing modules, run `python -m pip install -r requirements.txt` in the active environment.

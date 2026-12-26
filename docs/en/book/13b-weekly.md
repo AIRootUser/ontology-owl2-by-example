@@ -59,6 +59,28 @@ The program displays UTC as `+00:00`. Expect the equivalent of `T101 | 2 | 2026-
 python examples/loans/check.py
 ~~~
 
+## Run the stages on your own five slips
+
+Open `study/loans.ttl` from the [Chapter 6 copies](06-rdf-to-owl.md#desk). Here `:T101` identifies a tool and `:L1` identifies a loan. `:out` carries a checkout timestamp with a time zone. The previous lesson's `"Mon"` is useful for display but cannot order events across weeks. `^^xsd:dateTime` supplies the datatype and the Z suffix means UTC.
+
+~~~sh
+python examples/practice.py query study/loans.ttl examples/loans/fanout.rq
+python examples/practice.py query study/loans.ttl study/weekly.rq
+~~~
+
+The first command gives 4 and 2 for T101, 2 and 1 for T102. The second gives only L2 for T101. To see the intermediate result, copy the two PREFIX lines from `study/weekly.rq` followed by this lesson's inner `SELECT` through `HAVING` into `study/groups.rq`. Remove the HAVING line and run the next command. Restore the line and repeat. Two groups become one. The three remaining columns still contain no borrower.
+
+~~~sh
+python examples/practice.py query study/loans.ttl study/groups.rq
+~~~
+
+To reproduce the tie exercise below, predict the result first. Then append these slips to `study/loans.ttl` and rerun the second command above. Which columns stay the same and which identify separate events? Remove both lines afterward. `examples/loans/check.py` reads its own original snapshot, so it will never show your new slips.
+
+~~~turtle
+:L5 a :Loan ; :tool :T103 ; :borrower :Jo ; :out "2026-06-04T14:00:00Z"^^xsd:dateTime .
+:L6 a :Loan ; :tool :T101 ; :borrower :Jo ; :out "2026-06-04T14:00:00Z"^^xsd:dateTime .
+~~~
+
 ## Audit the report yourself
 
 Add a T103 checkout at the time of L2. Add another T101 checkout at that very time. T103 shares a model with T101. With only those changes, how many rows should you see and what count should each show? What would a global `LIMIT 1` lose?
@@ -69,6 +91,42 @@ Add a T103 checkout at the time of L2. Add another T101 checkout at that very ti
 T103 has one loan and falls short. T101 has three, including two tied for latest. Return two rows with a count of 3 on each. Summing those counts would incorrectly give 6. A global limit drops a tied event and could remove entire groups when several tools qualify. If a single winner is required, agree on a tie-breaking rule first.
 
 The automated tie case also inserts a loan at Monday midnight, bringing T101 to four. Track which premises differ between the paper exercise and the program.
+
+</details>
+
+<a name="tickets"></a>
+
+## Close the loan report and test the repair handoff independently
+
+Use [`study/tickets.ttl` from Chapter 6](06-rdf-to-owl.md#desk). Revisit your [paper prediction](05-design-method.md). Write `study/tickets.rq` to answer “Which items had at least two tickets opened this week, and which ticket was latest?” Each ticket has one item and one opening time. Which variables can you keep from the loan report? Which predicates must change?
+
+<details>
+<summary>Compare one implementation, then test a resend and a reassignment</summary>
+
+~~~sparql
+PREFIX : <https://example.org/repairs#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?item ?count ?ticket WHERE {
+  {
+    SELECT ?item (COUNT(DISTINCT ?id) AS ?count) (MAX(?time) AS ?latest)
+    WHERE {
+      ?id :concerns ?item ; :opened ?time .
+      FILTER (?time >= "2026-06-01T00:00:00Z"^^xsd:dateTime &&
+              ?time <  "2026-06-08T00:00:00Z"^^xsd:dateTime)
+    }
+    GROUP BY ?item
+    HAVING (COUNT(DISTINCT ?id) >= 2)
+  }
+  ?ticket :concerns ?item ; :opened ?latest .
+}
+ORDER BY ?item ?ticket
+~~~
+
+~~~sh
+python examples/practice.py query study/tickets.ttl study/tickets.rq
+~~~
+
+Expect S1, 2, W2. Paste the identical W1 line again and rerun. The answer stays the same. Now change only W2's `:S1` to `:S2`. Expect S2, 2, W2. Seeing M8 or 3 suggests the wrong grouping key. If S1 still appears after reassignment, compare the inner grouping variable to the outer item match. Restore the original file.
 
 </details>
 

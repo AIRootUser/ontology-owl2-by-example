@@ -25,10 +25,10 @@ flowchart LR
 
 ## Experiment one · How does one more loan add a whole tool?
 
-Save the [weekly report](../../../examples/loans/weekly.rq) as `mine.rq` at the repository root. Change only the upper bound from `<` to `<=`. Predict the extra loan ID before running.
+Open `study/weekly.rq`, the [weekly report](../../../examples/loans/weekly.rq) copied in [Chapter 6](06-rdf-to-owl.md#desk). Change only the upper bound from `<` to `<=`. Predict the extra loan ID before running.
 
 ~~~sh
-python examples/loans/check.py --query mine.rq
+python examples/loans/check.py --query study/weekly.rq
 ~~~
 
 <details>
@@ -40,10 +40,10 @@ The first failure is `FAIL week`. T102 used to have only L3. Next week's L4 now 
 
 ## Experiment two · How does a missed record fail the test?
 
-Save the [shapes](../../../examples/loans/shapes.ttl) as `mine.ttl`. If you kept the Stage 2 submission under that name, choose another filename and adjust the commands. Remove only the entire line beginning with `sh:targetSubjectsOf`.
+Open `study/shapes.ttl`, your copy of the [shapes](../../../examples/loans/shapes.ttl). Remove only the entire line beginning with `sh:targetSubjectsOf`.
 
 ~~~sh
-python examples/loans/check.py --shapes mine.ttl
+python examples/loans/check.py --shapes study/shapes.ttl
 ~~~
 
 <details>
@@ -57,8 +57,25 @@ The first difference is `FAIL L3 missing type`. The test expects a class violati
 
 Close the reference files. Use the [snapshot](../../../examples/loans/loans.ttl) and [validation contract](13c-contract.md) to write your own query and shapes. Return `?tool ?count ?latest ?loan ?who` in that order. Sort by tool IRI then loan IRI, both ascending. Use an integer count and keep the timestamp datatype. Require exactly one tool IRI and one borrower IRI pointing to instances of Tool and Member respectively. Use dateTime for checkout and return. See the [weekly report](13b-weekly.md) for the window and ties.
 
+**Begin with empty files.** Create `study/report.rq` and `study/contract.ttl`. Preserve both experiment copies. Each step below gives you an intermediate result you can inspect.
+
+| Build up to this point | Ask yourself | Observable result |
+| --- | --- | --- |
+| Match loans, tools and times, then filter | Why does L4 fall outside? | Three slips, L1, L2 and L3 |
+| Group only by tool, add COUNT and MAX | Can tags change the count? | T101 twice, T102 once |
+| Apply the threshold and wrap the subquery in outer braces | Which variables join back? | Both tool and latest time agree, recovering L2 and Lin |
+| Start with the one-property shape in Lesson 13.3 | Which slips never enter? | Removing L3's type exposes the gap |
+| Complete targets, type, borrower and both times | What if return time is absent? | L2 passes and reversed times fail |
+
+The first command reads your five slips. The second checks them against your shape. Run them independently. The joint test below then uses your two files on more snapshots. For a column error check aliases and order in the final SELECT. Different sort orders can affect row comparisons too.
+
 ~~~sh
-python examples/loans/check.py --query mine.rq --shapes mine.ttl
+python examples/practice.py query study/loans.ttl study/report.rq
+pyshacl -s study/contract.ttl study/loans.ttl
+~~~
+
+~~~sh
+python examples/loans/check.py --query study/report.rq --shapes study/contract.ttl
 ~~~
 
 Hand in a change note covering **input version, one edit, first difference, counterexample retained and result after repair**. The checks compare behavior, so alternative implementations can work. Passing finite cases is no proof for every possible input. Design one more fixture that breaks a plausible mistake.

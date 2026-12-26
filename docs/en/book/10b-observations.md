@@ -64,6 +64,30 @@ Identify each shelf separately. Link each observation to the relevant area, temp
 
 </details>
 
+## Find the reading that disappeared from the report
+
+~~~sh
+python examples/practice.py query study/readings.ttl study/volts.rq
+~~~
+
+Find `:r2` in `study/readings.ttl`. Compute `17900 × 0.001 = 17.9`. Compared with 18.2 V for r1, the result an hour later is 0.3 V lower. Trailing decimal zeros do not change the value. Change only r2's `:millivolt` to `:mV` and rerun. One row remains. The `VALUES` table accepts only two agreed unit identifiers, so the new spelling drops out before conversion.
+
+Save this independent check as `study/units.rq`. It lists all observations with an optional unit. The second command should show r2 and the new unit. A missing unit appears as `—`. This distinguishes a missing observation from one you cannot convert. Confirm the original unit before restoring `:millivolt` and checking for two rows again.
+
+~~~sparql
+PREFIX : <https://example.org/workshop#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+SELECT ?reading ?unit WHERE {
+  ?reading a sosa:Observation .
+  OPTIONAL { ?reading :unit ?unit }
+}
+ORDER BY ?reading
+~~~
+
+~~~sh
+python examples/practice.py query study/readings.ttl study/units.rq
+~~~
+
 See the SOSA definitions of [observation](https://www.w3.org/TR/vocab-ssn/#SOSAObservation), [phenomenon time](https://www.w3.org/TR/vocab-ssn/#SOSAphenomenonTime) and [result time](https://www.w3.org/TR/vocab-ssn/#SOSAresultTime).
 
 ---

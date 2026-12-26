@@ -77,6 +77,24 @@ The statements allow T-105 to be a drill. If the library knows conditions that r
 
 </details>
 
+## Turn the repair note into claims you can challenge
+
+Take W1 again. “This is a repair ticket. The item is S1. The number is W1.” Give each “is” a precise verb. You need to look up an item from a ticket and all tickets for an item. Which things need identities?
+
+<details>
+<summary>Read the drawing one line at a time</summary>
+
+| Your drawing should say | Roles of the two ends | What a wrong arrow would do |
+| --- | --- | --- |
+| W1 is an instance of Repair Ticket | Individual, class | Drawing W1 as a subclass leaves the ticket's own type unstated |
+| W1 concerns S1 | Two individuals | A text value would break the path through S1 to its model |
+| W1 has number “W1” | Individual, string | Using the displayed number as a company-wide key can mix up branches |
+| Every Repair Ticket is a Work Order | Two classes | Reversing this would classify cleaning orders as repair tickets |
+
+Read the link backwards. You can find W1 starting from S1 without making S1 a ticket. Suppose we define a ticketed tool as exactly a tool that at least one repair ticket concerns. Mark S1 as a tool and tick off both conditions before classifying it. Sharing M8 gives S2 no ticket evidence.
+
+</details>
+
 **Keep for the next step**　Trace the path from T-101 to Power Tool on paper. Read each arrow aloud in its direction. In the next chapter we isolate this path.
 
 [Primer §4.1](https://www.w3.org/TR/owl2-primer/#Classes_and_Instances) · [Primer §4.4](https://www.w3.org/TR/owl2-primer/#Object_Properties)

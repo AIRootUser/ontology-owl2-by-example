@@ -30,7 +30,7 @@ The last two objects have different forms. `lib:eastSite` stands for a resource 
 
 ## Prefixes, IRIs, and display names
 
-A prefix is a local abbreviation. If you rename `lib:` to `ex:` everywhere in a file and preserve its expansion, the full identifiers remain the same. If two files use `lib:Tool` with different namespace values, they denote different resources. Check the prefix before copying a snippet between examples.
+A prefix is a local abbreviation. If you rename `lib:` to `ex:` everywhere in a file and preserve its expansion, the full identifiers remain the same. If two files use `lib:Tool` with different namespace values, they expand to distinct IRIs. Plain RDF matching keeps the terms separate. The axioms determine whether the classes must have the same members. Check the prefix before copying a snippet between examples.
 
 Give East Site an IRI if you want other files to refer to that place. Use `rdfs:label` for names people can read. A **blank node** is available for a resource without a global name. Two separate occurrences of `[ ... ]` introduce two separate blank nodes. Inside OWL-in-RDF they are often used to assemble expressions.
 
@@ -78,6 +78,57 @@ Use `a` for membership and `keptAt` between resources. Then check the direction 
 <summary>Worked answer</summary>
 
 Write `lib:ladder a lib:Tool ; lib:keptAt lib:eastSite .`. The subclass axiom we supplied goes from Power Tool to Tool. It cannot classify the ladder as a power tool. Classification as a Stored Tool depends on whether you loaded its definition.
+
+</details>
+
+<a name="desk"></a>
+
+## Save your first graph and see what the tool read
+
+1. On the repository home page choose **Code → Download ZIP** and extract it. Open the folder containing both `requirements.txt` and `examples` in your editor. Open a terminal there. Run the commands in these lessons from that folder.
+2. Follow the [setup instructions](../../../README.md#try-the-lab) to create and activate a Python 3.12 environment. On Windows PowerShell use only its activation line. Reactivate it when opening a new terminal. Run the first block below. Look for `.venv` in the path and `Ready` at the end.
+3. Inside the new `study` folder create `first.ttl` as UTF-8 plain text. Copy the **first block** of this lesson with both prefixes and without the fence. Add the ladder's two facts from the exercise, save and run the second block.
+
+~~~sh
+python -c "import sys; print(sys.executable)"
+python examples/practice.py init
+~~~
+
+~~~sh
+python examples/practice.py rdf study/first.ttl
+~~~
+
+**Make a mistake on purpose.** With only the drill you should see two `Missing` lines with full identifiers. Writing `"eastSite"` as the destination yields both an extra and a missing triple. Compare quotes with angle brackets. After the fix expect the three lines below. The checker compares graphs, allowing reordered statements, abbreviations and extra display labels.
+
+~~~text
+PASS 6 triples / 六条事实正确
+raw / 原始 drill a Tool = False ladder a PowerTool = False
+RL / 规则扩展 drill a Tool = True ladder a PowerTool = False
+~~~
+
+The two prefix declarations are abbreviations. Four original triples plus two about the ladder make six. `raw` checks what you wrote. `RL` adds facts in memory using rules and leaves your file alone. The subclass axiom makes the drill a tool. Both `False` results for the ladder mean the corresponding triple was absent. They cannot prove the ladder is unpowered. Writing the conclusion yourself produces `Extra` because we want to see where inference takes place.
+
+Work in `study/` from here on. `init` fills in missing copies. To start an exercise over, rename that copy as a backup and rerun `init`. You author `first.ttl` yourself. If a file cannot be found, check for a hidden `.txt` suffix and confirm the terminal is still at the repository root.
+
+## Bring the repair sheet into the lab
+
+Return to the [Chapter 5 handoff](05-design-method.md). Supply opening timestamps for the three tickets. Create `study/tickets.ttl` and try writing it yourself. Use `:concerns` to link a ticket to its item, `:opened` for the timestamp and `:model` for the item's model. The empty string before the colon is also a prefix. The `^^` notation supplies a datatype for the quoted text. Follow the date format here. [Chapter 10](10-datatypes-metadata.md) discusses value ranges.
+
+<details>
+<summary>Check the input and keep it for Lesson 13.2</summary>
+
+~~~turtle
+@prefix : <https://example.org/repairs#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:S1 :model :M8 .
+:S2 :model :M8 .
+:W1 :concerns :S1 ; :opened "2026-06-01T09:00:00Z"^^xsd:dateTime .
+:W2 :concerns :S1 ; :opened "2026-06-04T14:00:00Z"^^xsd:dateTime .
+:W3 :concerns :S2 ; :opened "2026-06-02T10:00:00Z"^^xsd:dateTime .
+~~~
+
+Follow W2 to S1 and then M8. Does the date still belong to W2? Attaching it to S1 would mix up Monday on W1 and Thursday on W2. This snapshot uses its own namespace and records just the facts. In the next stage a [working query](13b-weekly.md#tickets) will test the change you predicted on paper.
 
 </details>
 

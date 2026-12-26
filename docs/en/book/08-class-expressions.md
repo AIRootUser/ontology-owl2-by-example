@@ -50,6 +50,24 @@ Unknown. A hand tool is still a tool, but it could also be powered. The evidence
 
 </details>
 
+## Produce all three answers in a copy
+
+Use the [Chapter 7 probe](07-core-owl.md#probe). Keep the original text and restore `study/library.ttl` after each experiment. All three questions use one class. Make two evidence columns for each item, “is a Tool” and “can rule out PowerTool.”
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl wrench a NonPowerTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a NonPowerTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a NonPowerTool
+~~~
+
+Expect YES for the wrench, NO for the drill and UNKNOWN for the unclassified tool. The drill is already a PowerTool, which excludes it from the complement. The unclassified tool can fall on either side. Append **only** this statement and repeat the last command.
+
+~~~turtle
+lib:unlocatedTool a lib:HandTool .
+~~~
+
+It becomes YES. Replace the added `HandTool` with `PowerTool` to get NO. Keeping both lines violates disjointness. Remove the experimental line. What if you dropped `Tool` from the definition? Even sites, known to be disjoint from tools, would qualify as “non-powered.” The intersection sets the scope.
+
 [Primer §5.1](https://www.w3.org/TR/owl2-primer/#Complex_Classes)
 
 ---

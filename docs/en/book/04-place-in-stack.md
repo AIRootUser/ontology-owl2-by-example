@@ -59,6 +59,24 @@ Use the operational database or query a well-defined dataset for time, completen
 
 </details>
 
+## Hand one ticket to four different people
+
+Switch inputs. The technician confirmed W1 concerns S1, but the export contains only “W1 is a repair ticket, number W1.” The receiving system has no access to the desk notes. Keep the rule that each ticket concerns exactly one tool. Separate what you know from what the system received. Who can fill in S1?
+
+<details>
+<summary>Compare the results before and after restoring the link</summary>
+
+| Question | Export alone | After adding W1 concerns S1 |
+| --- | --- | --- |
+| Reasoner — must an item exist? | Yes, identity unknown | Yes, S1 is known |
+| Query — require number and item | 0 rows | 1 row with W1 and S1 |
+| Validation — require one submitted item identifier per ticket | Missing value | This check passes |
+| Desk — can we lend S1 now? | Insufficient evidence | Still check repair closure, reservations and current loans |
+
+Someone with access to the source ticket should re-export it. Similar labels, a shared model or even one visible candidate cannot confirm the link for the source. Another desk could still lend the item a moment later. The lending service must check again and prevent a double loan when it writes the transaction.
+
+</details>
+
 **Keep for the next step**　Note which row vanishes, which field is missing and which type still follows. Next decide what to add so you can answer who borrowed the item.
 
 [RDF 1.1 Primer](https://www.w3.org/TR/rdf11-primer/) · [W3C SHACL](https://www.w3.org/TR/shacl/)

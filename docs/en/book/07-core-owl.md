@@ -89,6 +89,28 @@ The domain yields Tool. Power Tool needs more evidence. With existing Site membe
 
 </details>
 
+<a name="probe"></a>
+
+## Ask the reasoner about your own file
+
+You can continue on paper. To run the experiments, create `study/` in [Chapter 6](06-rdf-to-owl.md#desk), install [JDK 17](https://adoptium.net/temurin/releases/?version=17) and download `robot.jar` from the Assets of [ROBOT 1.9.11](https://github.com/ontodev/robot/releases/tag/v1.9.11) into `study/robot.jar`. This is the version used by the course tests. Reactivate Python in a new terminal. Check Java, the compiler and the download. The last line should be `True`. If it is `False`, verify the version and file before running the Java exercises.
+
+~~~sh
+java -version
+javac -version
+python -c "import hashlib; print(hashlib.file_digest(open('study/robot.jar','rb'),'sha256').hexdigest() == '53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26')"
+~~~
+
+In Chapters 7–11 the probe reads `study/library.ttl`, your copy of the full example. The last three words are subject, question and object. Use `a` for membership, `same` for identity or an object property for a relationship. Names are case-sensitive. Omit `lib:`.
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a Tool
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan17 forTool wrench
+java -cp study/robot.jar examples/Probe.java study/library.ttl futureLoan forTool wrench
+~~~
+
+Expect `YES`, `NO` and `UNKNOWN` in order. The second claim has an explicit negative assertion. The third refers to a different loan and lacks evidence either way. The [probe](../../../examples/Probe.java) checks OWL 2 DL structure and consistency before asking both the positive and negative questions. For `INCONSISTENT` undo the conflicting change first. Misspelled names get a separate error. If Java cannot find the source file, return to the repository root. If it cannot find OWLAPI, check the jar name and location.
+
 ### Check your first prediction
 
 Open the [full lab checklist](../../../examples/owl2/README.md#english). Predict whether the drill remains a Tool if the Power Tool subclass axiom is removed. Try the first snippet on its own, then consider the full file.
@@ -96,7 +118,7 @@ Open the [full lab checklist](../../../examples/owl2/README.md#english). Predict
 <details>
 <summary>Compare the two inputs</summary>
 
-The isolated snippet has no other evidence. In the full file the normal site implies `keptAt`, whose domain entails Tool. Run the [shared commands](../../../examples/owl2/README.md#commands--命令) for the original `Subclass membership` check. Test the edit in a copy with a reasoner. A correct result alone does not tell you which proof established it.
+The isolated snippet has no other evidence. In the full file the normal site implies `keptAt`, whose domain entails Tool. The range of `loan17 forTool drill` gives a third route. Delete the subclass line under `lib:PowerTool a owl:Class ;` in the copy, together with the final block starting at `[] a owl:Axiom`, which annotates that same axiom. The first probe still returns YES. Remove the drill's `normallyKeptAt` line and loan17's `forTool` line as well. Only now does it return UNKNOWN. Restore the three lines and annotation. A correct result alone cannot identify its proof.
 
 </details>
 

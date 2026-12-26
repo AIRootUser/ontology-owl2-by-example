@@ -82,6 +82,30 @@ Check the query dataset for inferred facts, the vocabulary's full IRIs, and the 
 
 </details>
 
+## Separate three kinds of missing answers with one file
+
+Save the query as `study/stored.rq`. Give the same input to three tools. Restore the [Chapter 7 copy](07-core-owl.md#probe) first if needed.
+
+~~~sparql
+PREFIX lib: <https://example.org/ontology-course/library#>
+SELECT ?tool WHERE { ?tool a lib:StoredTool }
+ORDER BY ?tool
+~~~
+
+~~~sh
+java -jar study/robot.jar validate-profile --profile DL --input study/library.ttl
+python examples/practice.py query study/library.ttl study/stored.rq
+python examples/practice.py query study/library.ttl study/stored.rq --rl
+java -cp study/robot.jar examples/Probe.java study/library.ttl drill a StoredTool
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a StoredTool
+~~~
+
+- `validate-profile` checks structural eligibility for OWL 2 DL. The original passes without identifying any stored tools. Giving the drill two known distinct normal sites can still pass the structural test despite a logical conflict.
+- The first query produces 0 rows. The file asserts no direct StoredTool membership. Rules give three rows, drill, drillFromRepair and wrench. Two names refer to one drill. Revisit Chapter 9 before counting physical items. Success on one question cannot establish coverage of every construct in the ontology.
+- The two probes give YES and UNKNOWN. If your question asks for proof that a tool has no site, treating a missing result as proof would misclassify the second item. Write down what evidence you need before picking the tool.
+
+If the profile passes and the rule query is empty, compare namespaces character by character and check whether facts and definitions are in the same graph. For profile failures, locate the offending axiom before interpreting any inferences.
+
 [Primer §9](https://www.w3.org/TR/owl2-primer/#OWL_2_DL_and_OWL_2_Full) · [Primer §10.1](https://www.w3.org/TR/owl2-primer/#OWL_2_EL) · [Primer §10.2](https://www.w3.org/TR/owl2-primer/#OWL_2_QL) · [Primer §10.3](https://www.w3.org/TR/owl2-primer/#OWL_2_RL) · [Primer §11](https://www.w3.org/TR/owl2-primer/#OWL_Tools) · [OWL 2 Profiles](https://www.w3.org/TR/owl2-profiles/) · [RDF-Based Semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) · [ROBOT profile validation](https://robot.obolibrary.org/validate-profile.html)
 
 ---

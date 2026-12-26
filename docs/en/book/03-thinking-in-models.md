@@ -78,6 +78,24 @@ Treat East Site and West Site as two identifiers for the same place. This fits t
 
 </details>
 
+## How much evidence rules out a possibility?
+
+S1 and S2 are tools. W1 concerns S1, each repair ticket concerns exactly one item, and S1 and S2 are explicitly distinct. Mark each claim ✓, ✗ or ? — “W1 concerns S2” and “S2 has a repair ticket.” Do they get the same mark?
+
+<details>
+<summary>Compare one specific ticket with the existence of any ticket</summary>
+
+| Situation satisfying every premise | W1 concerns S2 | Some ticket concerns S2 |
+| --- | --- | --- |
+| Only W1, concerning S1 | No | No |
+| Also an unsynced W2 concerning S2 | No | Yes |
+
+The ✗ in the middle column needs a proof. If W1 also concerned S2, the upper bound would force S1 and S2 to be identical, contradicting their stated difference. The last column gets ?. Each row rules out certainty in one direction. Two examples with “no” alone could never prove “always no.”
+
+Remove only the assertion of difference. The identifiers could now refer to one item and the middle column becomes ? too. This is the evidence we will need when counting objects in [Lesson 8.3](08c-cardinality.md).
+
+</details>
+
 **Keep for the next step**　Mark each claim ✓ for entailed, ✗ for a proved negative or ? when neither follows. If no situation fits, identify the conflicting premises first.
 
 [Primer §3](https://www.w3.org/TR/owl2-primer/#Modeling_Knowledge:_Basic_Notions) · [Further reading · W3C OWL 2 Direct Semantics](https://www.w3.org/TR/owl2-direct-semantics/)

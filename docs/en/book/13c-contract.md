@@ -42,6 +42,31 @@ This fragment is a value of `sh:property`. Starting at a loan, follow `:out` and
 
 Exactly one checkout time is required. A return is optional and limited to one. With no return there are no pairs that can violate the comparison, so L2 passes. Equality permits immediate return. Requiring a return time for every closed loan would need a definition of closed status and a corresponding condition. This shape makes no such promise.
 
+## Write one shape from a business requirement
+
+“Every loan must submit one tool identifier.” Circle the population and the link to follow. Then ask how many values, whether each is an identifier, and whether it denotes a tool. Save this as `study/one.ttl`.
+
+~~~turtle
+@prefix : <https://example.org/loans#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+:OneTool a sh:NodeShape ;
+    sh:targetClass :Loan ;
+    sh:property [
+        sh:path :tool ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class :Tool
+    ] .
+~~~
+
+~~~sh
+pyshacl -s study/one.ttl study/loans.ttl
+pyshacl -s study/shapes.ttl study/loans.ttl
+~~~
+
+Both commands should show `Conforms: True` for the original five slips. In `study/loans.ttl` change only `:L3 a :Loan ; :tool :T102 ;` to `:L3 :tool :T102 ;`, keeping the borrower and times. Rerun both. The small shape still passes. The full shape reports `ClassConstraintComponent` on L3. Exit code 1 here indicates a violation. A syntax error means validation has yet to start. Check the semicolons.
+
+Restore the type and append `:L3 :tool :T103 .` on a new line. Both reports should identify L3, tool and MaxCount. Remove that line and both pass. Try keeping just `:Lin` as the tool value. A single IRI meets the count and node-kind requirements but fails the Tool class check. Restore T102.
+
 ## Trace a validation result to the record
 
 The [checker](../../../examples/loans/check.py) reloads the original graph for each change and disables extra pre-inference. Read `sh:focusNode` for the record, `sh:resultPath` for the field and `sh:sourceConstraintComponent` for the test. The table omits the common suffix `ConstraintComponent`.

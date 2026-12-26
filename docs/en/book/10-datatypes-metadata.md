@@ -82,6 +82,23 @@ The old release is inconsistent if an individual is asserted to belong to both c
 
 Two teams may abbreviate the same IRI with `tools:` and `lib:`. Both still refer to the same name. Conversely, with an unchanged file name and prefix, a new import version could introduce a disjointness axiom. Record the ontology IRI, version IRI and the file actually loaded. Compare versions using the overlap test above.
 
+## How can the same 25-hour record lead to three answers?
+
+Start with `study/library.ttl`. For each row return to the original file and repeat one question.
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan18 a ShortLoan
+~~~
+
+| Edit for loan18 | Answer | Deciding evidence |
+| --- | --- | --- |
+| Keep 25 | UNKNOWN | Another value is still possible |
+| Replace 25 with 24 | YES | The upper endpoint is included |
+| Keep 25 and append `lib:loan18 lib:durationHours 1 .` | YES | One qualifying value suffices |
+| Keep 25 and append only `lib:durationHours a owl:FunctionalProperty .` | NO | A different qualifying value is impossible |
+
+Combining the last two edits makes the ontology inconsistent. Before declaring functionality ask whether planned and actual hours have been mixed in one field. Writing `"24"` raises another issue. A string conflicts with the property's integer range. Use integer `24` and restore the original file.
+
 [Primer §7](https://www.w3.org/TR/owl2-primer/#Advanced_Use_of_Datatypes) · [Primer §8.1](https://www.w3.org/TR/owl2-primer/#Annotating_Axioms_and_Entities) · [Primer §8.2](https://www.w3.org/TR/owl2-primer/#Ontology_Management) · [Primer §8.3](https://www.w3.org/TR/owl2-primer/#Entity_Declarations) · [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/)
 
 ---

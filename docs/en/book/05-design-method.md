@@ -14,7 +14,7 @@ A **competency question** sets a requirement for what the model must express. Wr
 | L2 | T-101 | Lin | Thursday, 2 p.m. | Open |
 | L3 | T-102 | Jo | Tuesday, 10 a.m. | Returned |
 
-The answer is T-101, two loans, most recently borrowed by Lin. Loans of a different drill of the same model should not count toward T-101. If two people borrow at the same time, define a tie rule or return both. Agree on the time zone, weekly boundary, and states that count before implementing the query.
+The answer is T-101, two loans, most recently borrowed by Lin. Loans of a different drill of the same model should not count toward T-101. Count checkouts from midnight June 1, 2026 UTC up to but excluding midnight June 8. A returned item still counts once for that checkout. Keep all ties for latest. The desk supplied the Open state here. Lesson 13.2 has only a return time field, whose absence alone cannot establish that state.
 
 ## Compare two representations
 
@@ -93,6 +93,23 @@ Replace D-18 with an edition and the two drills with copies. Imagine a reservati
 Attach the ISBN to the edition, give each copy an identity, and link the loan to one copy. A pending reservation can make the other copy unavailable.
 
 **Ready to continue?** Distinguish edition and copy, attach the event to the correct copy, and give a counterexample to guaranteed availability. Review Chapter 1 for identity, redraw L1 and L2 for events, or revisit the two situations in Chapter 3 for evidence.
+
+</details>
+
+## Close the example and hand over a design someone can disprove
+
+Return to the repair sheet. Two more tickets arrive. W2 concerns S1 on Thursday and W3 concerns S2 on Tuesday. All three tickets opened independently this week. Monday's W1 has closed. “Which items had at least two tickets opened this week, and which ticket was latest?” Write **one question, the minimum links, one expected row and a change that should alter the answer**. Explain which missing field would make the question impossible to answer.
+
+<details>
+<summary>Test your design with three changes</summary>
+
+Use one ticket per event. Link its identifier to the item and opening time. S1 groups W1 and W2, latest W2. S2 has only W3. Grouping by model would give M8 three tickets. Keeping only open tickets would lose W1.
+
+1. Re-send W1. The count stays at two. Three suggests you counted import rows.
+2. Change only W2's item to S2. Expect S2, two tickets, W2. If S1 still wins, check whether the link belongs to the ticket or to the model.
+3. Restore the item and remove W2's time. You can no longer assign W2 to the week. Flag the gap. Import time cannot stand in for opening time.
+
+If you drew just “tool has ticket,” follow that arrow and try to identify the timestamp that decides “latest.” Giving each event an identity keeps its people, item and time together. The [repair assessment](11b-repair.md) will read the link in the other direction, from tool to ticket.
 
 </details>
 

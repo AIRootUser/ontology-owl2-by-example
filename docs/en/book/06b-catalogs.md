@@ -69,6 +69,18 @@ Check inclusion criteria and the granularity of the identifier. A label match gi
 
 </details>
 
+## Run the catalog search yourself
+
+Use the [practice folder](06-rdf-to-owl.md#desk). The `.ttl` file holds facts and the `.rq` file holds a question. Run this line and open `study/catalog.rq`. Start at `WHERE`. A question mark introduces a slot. Every occurrence of a slot must take the same value in a match. `SELECT` chooses the columns you see.
+
+~~~sh
+python examples/practice.py query study/catalog.ttl study/catalog.rq
+~~~
+
+Trace T101. Fill in `?concept = :drills`, follow `:powerTools` to `:equipment`, then take the Chinese preferred label of the starting concept. T103 follows the same path. Both items appear with “电钻”. Delete only the plus sign in `broader+`. Rerun for **0 rows** because both categories are two steps from equipment. Restore the plus, change `"zh"` to `"en"` and look for two rows with `Electric drills`. Undo the edit.
+
+Why separate the changes? If you change both conditions, zero rows could mean the ancestor was unreachable or the starting concept lacked a label in the chosen language.
+
 Check the SKOS sections on [labels](https://www.w3.org/TR/skos-reference/#labels), [semantic relations](https://www.w3.org/TR/skos-reference/#semantic-relations) and [mapping](https://www.w3.org/TR/skos-reference/#mapping).
 
 ---

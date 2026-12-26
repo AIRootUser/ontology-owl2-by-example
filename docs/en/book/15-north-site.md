@@ -42,11 +42,11 @@ Name the branch, coordinator, saw and loan. Check the domains, subproperties and
 
 ## Run, trace, and change the model
 
-Copy `examples/owl2/library.ttl` into a practice directory as `north.ttl`. Append the North Site facts using the table above and keep the original prefixes. To try the worked example directly, append the Turtle block under “Worked model and expected results” below. Run the following commands in the practice directory.
+Open `study/north.ttl`, the separate copy prepared by `python examples/practice.py init` in [Chapter 6](06-rdf-to-owl.md#desk). Append the North Site facts using the table above and keep the original prefixes. To try the worked example directly, append the Turtle block under “Worked model and expected results” below. Run all commands below from the repository root. Your practice folder is `study/`.
 
 Check consistency and classification, then match `lib:amina lib:coversTool ?tool` with SPARQL. If the query environment does not provide entailment, query a graph containing the inferred facts. Keep the original facts so you can recompute the inferences whenever the axioms change.
 
-Use the [same version of ROBOT](../../../examples/owl2/README.md#english) to write the inferred facts to a new file. Save the query as `north.rq` and substitute the path of your downloaded jar for `/path/to/robot.jar`.
+Use the [same version of ROBOT](../../../examples/owl2/README.md#english) to write the inferred facts to a new file. Place `study/robot.jar` as in [Chapter 7](07-core-owl.md#probe). Save this query as `study/north.rq`. Query the raw graph first, then export the inferred graph and results.
 
 ~~~sparql
 PREFIX lib: <https://example.org/ontology-course/library#>
@@ -54,16 +54,15 @@ SELECT ?tool WHERE { lib:amina lib:coversTool ?tool . }
 ~~~
 
 ~~~sh
-java -jar /path/to/robot.jar reason --reasoner hermit --input north.ttl \
-  --axiom-generators "ClassAssertion PropertyAssertion" --include-indirect true \
-  --output north-inferred.ttl query --query north.rq north.csv
+python examples/practice.py query study/north.ttl study/north.rq
+java -jar study/robot.jar reason --reasoner hermit --input study/north.ttl --axiom-generators "ClassAssertion PropertyAssertion" --include-indirect true --output study/north-inferred.ttl query --query study/north.rq study/north.csv
 ~~~
 
 Expect one row in `north.csv`, `https://example.org/ontology-course/library#saw`. The same query over `north.ttl` before inference returns no matching rows.
 
 ### Verify the two classifications
 
-Before introducing the conflict, save this as `types.rq`. Run `java -jar /path/to/robot.jar query --input north-inferred.ttl --query types.rq types.csv` against the inferred graph. Expect the two pairs below, one for the stored saw and one for the short loan.
+Before introducing the conflict, save this as `study/types.rq`. Run the first command below against the inferred graph. Expect the two pairs below, one for the stored saw and one for the short loan.
 
 ~~~sparql
 PREFIX lib: <https://example.org/ontology-course/library#>
@@ -76,16 +75,21 @@ SELECT ?item ?type WHERE {
 }
 ~~~
 
-An empty query alone cannot establish a negative. For question four use the [two entailment tests](../../../examples/owl2/CheckLibrary.java). From the repository root, pass the full path to `north.ttl` to the Chapter 14 `CheckLibrary.java` command and locate `Missing site leaves stored status unknown`. Return to the practice directory afterward.
+~~~sh
+java -jar study/robot.jar query --input study/north-inferred.ttl --query study/types.rq study/types.csv
+java -cp study/robot.jar examples/Probe.java study/north.ttl unlocatedTool a StoredTool
+~~~
+
+`VALUES` supplies two candidate pairs. Only `?item a ?type` checks each one against the graph. Removing that line would return both unconditionally, even on raw data. For question four use the second command to check `unlocatedTool` in the original file directly. Expect UNKNOWN.
 
 ## Trigger a contradiction and a validation failure separately
 
 Append `lib:saw lib:normallyKeptAt lib:eastSite .` and rerun the `reason --reasoner hermit` command on `north.ttl`. The old output file will not update on its own. Expect the reasoner to report an inconsistent ontology. Use Chapter 9 to identify the three pieces of evidence that cause the contradiction, then remove the triple you just added.
 
-Copy [shapes.ttl](../../../examples/tool-library/shapes.ttl) into your practice directory. Replace the first line with `@prefix lib: <https://example.org/ontology-course/library#> .` and change `sh:targetClass lib:Tool` to `sh:targetNode lib:saw` to validate just the saw. Run the following command in the quick lab's Python environment and check for `Conforms: True`.
+Open `study/north-shapes.ttl`, the separate copy of [the quick lab shape](../../../examples/tool-library/shapes.ttl). Replace the first line with `@prefix lib: <https://example.org/ontology-course/library#> .` and change `sh:targetClass lib:Tool` to `sh:targetNode lib:saw` to validate just the saw. Run the following command in the quick lab's Python environment and check for `Conforms: True`.
 
 ~~~sh
-pyshacl -s shapes.ttl north.ttl
+pyshacl -s study/north-shapes.ttl study/north.ttl
 ~~~
 
 In the saw record, change `lib:issuerCode "north" ;` to `lib:issuerCode "north" .` and delete the next line with the asset code. This keeps the Turtle valid. Repeat both ROBOT and pySHACL commands. Which one identifies the missing code?
@@ -116,6 +120,27 @@ lib:loanNorth a owl:NamedIndividual ;
 5. With the conflicting location removed, deleting the asset code leaves a consistent model. The key does not require a code. A submission shape does.
 
 </details>
+
+## Step five · Hand it to someone else to reproduce
+
+Restore the saw's code and semicolon. Keep one normal site. Repeat the two export commands to retain clean CSVs. The next command runs inference afresh in a temporary folder from **the facts you submitted** and executes your queries without reading old CSVs. It needs `study/north.ttl`, `study/north.rq`, `study/types.rq`, `study/north-shapes.ttl` and `study/robot.jar`. Look for `PASS North` at the end.
+
+~~~sh
+python examples/practice.py north
+~~~
+
+| Evidence to keep | Expected | First thing to check on a mismatch |
+| --- | --- | --- |
+| Both queries on raw facts | Both yield 0 rows | Did you write answers into the input or open an old export? |
+| Queries after inference | One saw row and two classifications | Compare full IRIs along amina → northSite ← saw, then check integer hours |
+| Remove management | Coverage disappears, both classifications remain | If coverage remains, does your query actually match the role? |
+| Separately change 6 to 25 | Coverage remains, only StoredTool matches | Missing ShortLoan membership still cannot establish its negation |
+| Missing, extra and wrongly typed code, separately | MinCount, MaxCount and Datatype on the saw's assetCode | If all pass, inspect the shape's namespace and target first |
+| Add a distinct second normal site and undo | Inconsistent, then restored | Keep a separate record of the manual conflict experiment in step four |
+
+The grader expects this assignment's names, columns and source facts. For a third branch, replace the coordinator, site, item and issuer in your questions before drawing a new expectation table. Decide whether different branches may reuse a code. Carry these decisions into the [enterprise data project](16-business.md).
+
+**Optional environment check.** To distinguish a setup problem from an error in your submission, run `python examples/test_practice.py` from the repository root. [Seven regression tests](../../../examples/test_practice.py) rebuild sample files from book snippets in a temporary directory. They cover the first graph, ticket reassignment, the West optional column, weekly ties, rule expansion, the probe and North. Without `study/robot.jar` the two Java-dependent tests are skipped. Check for `skipped` before counting a full pass.
 
 ## Transfer the method to a different domain
 

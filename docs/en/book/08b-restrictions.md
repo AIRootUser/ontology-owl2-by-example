@@ -76,6 +76,34 @@ With `only` alone existence is unknown. Add `some` and existence follows, but no
 
 </details>
 
+## Translate a sentence into a restriction and read it back
+
+“These tools are kept only at branches.” Underline **the starting individual**, **the property** and **the required destination type**. Append this block to `study/library.ttl`. The brackets describe a condition. `a` applies it to one tool, leaving the global range of `keptAt` alone.
+
+~~~turtle
+lib:unlocatedTool a [
+    a owl:Restriction ;
+    owl:onProperty lib:keptAt ;
+    owl:allValuesFrom lib:BranchSite
+] .
+~~~
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool a StoredTool
+~~~
+
+| Edit in order and repeat the command at each step | Result | Explanation |
+| --- | --- | --- |
+| Add only the restriction above | UNKNOWN | Both zero sites and storage at East satisfy the rule |
+| Change only `allValuesFrom` to `someValuesFrom` | YES | At least one branch exists and every branch is a Site |
+| Keep some and change `owl:equivalentClass` to `rdfs:subClassOf` only in the StoredTool definition | UNKNOWN | A qualifying tool can remain outside StoredTool |
+
+Return to step two. Restore `owl:equivalentClass` and keep `someValuesFrom`. A destination must exist, but you still cannot name East. Confirm UNKNOWN with the next command and remove the appended block. “At least one location and every location a branch” needs both restrictions.
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl unlocatedTool keptAt eastSite
+~~~
+
 [Primer §5.2](https://www.w3.org/TR/owl2-primer/#Property_Restrictions) · [OWL 2 Manchester Syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
 
 ---

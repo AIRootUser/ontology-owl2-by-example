@@ -39,6 +39,26 @@ SHACL base + missing-code record conforms: False
 All lab checks passed.
 ~~~
 
+## Start with one variable
+
+Use the `study/west/` copy from [Chapter 12](12-capstone.md) throughout. Leave inference off for now. Save the next query as `study/east.rq`. The first command reads just the facts. Use the second command later each time you edit `study/west/find-tools.rq` or the data.
+
+~~~sparql
+PREFIX lib: <https://example.org/tool-library#>
+SELECT ?tool ?code WHERE {
+  ?tool lib:keptAt lib:eastSite .
+  ?tool lib:assetCode ?code .
+}
+ORDER BY ?code
+~~~
+
+~~~sh
+python examples/practice.py query study/west/data.ttl study/east.rq
+python study/west/run.py
+~~~
+
+`PREFIX` expands names. Each period in `WHERE` ends a pattern. The first pattern binds `?tool` to drill or ladder. Reusing it in the second pattern selects the code of that same item, giving two rows. `SELECT` picks columns and `ORDER BY` sorts them. Change only the second `?tool` inside the braces to `?other` and rerun the first command. Each tool can now pair with both codes. Two of the four rows assign someone else's code. Undo the change. Chapter 11 had two identifiers for one object. Here independent variables created false pairs. Removing duplicate rows alone cannot fix either problem.
+
 **Exercise.** Change the query temporarily to match the recorded direction and drop the `StoredTool` type pattern. Run the script without `--check`, then restore the query. How many rows are visible before inference?
 
 <details>
@@ -51,7 +71,7 @@ Read data.ttl and bind the location and code directly for each item.
 <details>
 <summary>Check your reasoning</summary>
 
-Both rows are already visible with `?tool lib:keptAt lib:eastSite ; lib:assetCode ?code .`. To experiment with validation, give the sander `lib:assetCode 103`. That value is present, but the SHACL report graph will show a datatype violation because Turtle interprets it as an integer.
+Both rows are already visible with `?tool lib:keptAt lib:eastSite ; lib:assetCode ?code .`. To experiment with validation, append `lib:sander lib:assetCode 103 .` on a new line in `study/west/data-invalid.ttl`, run the copy and remove that line. That value is present, but the SHACL report graph will show a datatype violation because Turtle interprets it as an integer.
 
 </details>
 
@@ -59,7 +79,7 @@ Both rows are already visible with `?tool lib:keptAt lib:eastSite ; lib:assetCod
 
 West Site receives a wrench. Your revised model should answer two questions. Which tools does West Site store? Which tools have records that pass the asset code requirements?
 
-1. Copy the entire [quick lab directory](../../../examples/tool-library) and edit the copy of `data.ttl`. Add `westSite` as a Site and `wrench` as a Tool, then record where the wrench is kept and assign T-201.
+1. Edit `study/west/data.ttl`. Add `westSite` as a Site and `wrench` as a Tool, then record where the wrench is kept and assign T-201.
 2. In the copy of `find-tools.rq`, change `lib:eastSite` to `lib:westSite`. Run the copied `run.py` without `--check` because the verification mode expects the original answers.
 3. Replace the semicolon after `lib:westSite` in the wrench record with a period, delete the code line, and run again. Look at the SHACL result for the base data separately from the result that also includes the intentionally incomplete sander. Restore the code to pass the base check again.
 
@@ -91,7 +111,7 @@ lib:l1 lib:item lib:wrench ; lib:borrower lib:jo ; lib:out "Mon" ; lib:back "Tue
 lib:l2 lib:item lib:wrench ; lib:borrower lib:lin ; lib:out "Thu" .
 ~~~
 
-Run this query separately in a SPARQL client. It returns four columns. Keep it separate from the lab script, which expects two.
+Append the two lines above to `study/west/data.ttl`. Save the following query as `study/back.rq`. Run it separately because it returns four columns. Keep the original two-column `find-tools.rq`.
 
 ~~~sparql
 PREFIX lib: <https://example.org/tool-library#>
@@ -101,6 +121,12 @@ SELECT ?loan ?who ?out ?back WHERE {
 }
 ORDER BY ?loan
 ~~~
+
+~~~sh
+python examples/practice.py query study/west/data.ttl study/back.rq
+~~~
+
+Look for `—` on row `l2`. Replace `OPTIONAL { ?loan lib:back ?back }` with `?loan lib:back ?back .`, save and rerun.
 
 Both loans have a checkout time. The second has no binding for the return time. Requiring the return pattern leaves only the first row. A delayed record can also explain the missing value.
 

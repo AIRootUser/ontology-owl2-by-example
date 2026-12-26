@@ -4,7 +4,7 @@
 
 The library wants to register mobile workbenches and list tools with service tickets. The file opens and the reasoner says it is consistent. Adding the first bench makes it inconsistent. Meanwhile a drill with a ticket never appears on the list.
 
-**Assignment.** Save a copy of the [starter](../../../examples/model-clinic/starter.ttl) as `mine.ttl` at the repository root. Preserve the items, ticket and decision that tools and sites are disjoint. Repair the two modeling mistakes with general axioms. You can start on paper.
+**Assignment.** Open `study/repair.ttl`, the [starter](../../../examples/model-clinic/starter.ttl) copied in [Chapter 6](06-rdf-to-owl.md#desk). Preserve the items, ticket and decision that tools and sites are disjoint. Repair the two modeling mistakes with general axioms. You can start on paper.
 
 ## Agree on seven acceptance tests
 
@@ -18,10 +18,10 @@ The library wants to register mobile workbenches and list tools with service tic
 | F | The given drill qualifies |
 | G | The saw is a tool. Whether it has a ticket stays open |
 
-Draw a membership arrow and a relationship arrow. Then draw the directions of D and E separately. Predict the failures before running the checker. Use the [JDK 17 and ROBOT setup](../../../examples/owl2/README.md#english) and substitute the actual path to the jar.
+Draw a membership arrow and a relationship arrow. Then draw the directions of D and E separately. Predict the failures before running the checker. Prepare JDK 17 and `study/robot.jar` in [Chapter 7](07-core-owl.md#probe) and run from the repository root.
 
 ~~~sh
-java -cp /path/to/robot.jar examples/model-clinic/CheckRepair.java mine.ttl
+java -cp study/robot.jar examples/model-clinic/CheckRepair.java study/repair.ttl
 ~~~
 
 Expect **B, C, E and F** to fail on the starter, with a nonzero exit code. After your repair, run the same command. The overall check and A through G should pass. In Protégé you can also run HermiT on a copy, inspect the inferred hierarchy under `owl:Nothing` and check the drill's inferred types.
@@ -35,6 +35,18 @@ flowchart TD
     d -->|Yes| f["Test both directions of the definition"]
     f --> g["Compare drill and saw"]
 ```
+
+## Replace one block per round and keep the failures
+
+Find the entire block from `:MobileBench a owl:Class` to its final period. In round one **replace the old block** with the repair below. Appending the correction would leave the wrong parent in force. In round two change only one predicate under `:TicketedTool`. Save and rerun the command after each edit. Record the letters on lines beginning with `FAIL`.
+
+| Version | Failures | First question to check |
+| --- | --- | --- |
+| Starter | B C E F | Can a bench exist? |
+| Replace the wrong parent | E F | Do the criteria trigger classification? |
+| Fix the definition direction | None | Does G still protect the saw's unknown status? |
+
+The first two runs end with `AssertionError: Review` as assessment feedback. If no letters print, look for a Turtle parse error, wrong prefix or inconsistent model. This file uses `:` and `clinic#`. Pasting the library's `lib:` would mix vocabularies.
 
 ## Round one · Why does the first bench break a consistent model?
 

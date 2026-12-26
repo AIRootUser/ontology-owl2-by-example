@@ -52,6 +52,26 @@ On a simple property use `keptAt exactly 1 Site`. A site must exist even if unna
 
 </details>
 
+## Supply half of a proof
+
+Ask both questions in a clean copy. The first lacks an upper bound. The second lacks a name. Both answers are UNKNOWN.
+
+~~~sh
+java -cp study/robot.jar examples/Probe.java study/library.ttl loan17 a SingleToolLoan
+java -cp study/robot.jar examples/Probe.java study/library.ttl futureLoan forTool wrench
+~~~
+
+Give `loan17` just an upper bound. The third line selects Tool fillers for counting, hence `maxQualifiedCardinality`. Append the block to `study/library.ttl` and ask the first question again. Which old fact supplied the lower bound?
+
+~~~turtle
+lib:loan17 a [ a owl:Restriction ;
+    owl:onProperty lib:forTool ;
+    owl:onClass lib:Tool ;
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+~~~
+
+The existing `forTool drill` supplies at least one. Add at most one and the result becomes YES. Remove that block. Test the upper bound from another angle by adding `lib:futureLoan lib:forTool lib:drill, lib:wrench .`. Repeat the second question for INCONSISTENT. The wrench and drill are explicitly different. Try `drill` and `drillFromRepair` instead. The names can coincide. The second answer becomes NO because the only place is taken by a drill known to differ from the wrench. Remove the test line.
+
 [Primer §5.3](https://www.w3.org/TR/owl2-primer/#Property_Cardinality_Restrictions)
 
 ---

@@ -84,6 +84,21 @@ Give the two drills different states. Could a repair record identify just one of
 
 </details>
 
+## Turn the sheet over and take a repair ticket
+
+**An independent case for Chapters 1–5.** Cover the drill diagram. Two distinct items, S1 and S2, are both model M8. A technician wrote “Monday, M8, replace switch, ticket W1.” The desk wants to take the affected item off the loan list. Which item?
+
+Before drawing an arrow, try a test. If someone swapped the S1 and S2 stickers, could you tell from the note? Write one thing you can answer and one question for the technician.
+
+<details>
+<summary>Check the handoff, then take one more piece of evidence</summary>
+
+Both assignments fit. M8 narrows the search to two candidates. Draw S1 and S2 with separate “has model” arrows to M8. Put W1 beside them with “item to be confirmed.” Linking W1 to both would invent a second repair.
+
+Now the **technician checks the sticker** and confirms that W1 concerns S1. Add W1 → concerns → S1 and note who verified it. You can now look up parts by model and trace repairs by item. Keep the sheet for the next chapter, where every circle and arrow gets a role.
+
+</details>
+
 **Keep for the next step**　Keep T-101, T-103 and their shared D-18 on your sheet. Circle each physical item separately from the model. Use solid lines for verified records and a question mark for a location you still need to check. A question mark adds no fact to the model.
 
 [Primer §1.1](https://www.w3.org/TR/owl2-primer/#Guide_to_this_Document) · [Primer §2](https://www.w3.org/TR/owl2-primer/#What_is_OWL_2.3F)
